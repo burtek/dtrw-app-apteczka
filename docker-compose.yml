@@ -1,0 +1,30 @@
+services:
+  frontend:
+    image: ghcr.io/burtek/dtrw-app-apteczka/frontend:${VERSION_TAG}
+    container_name: apteczka_frontend
+    environment:
+      API_URL: http://apteczka_backend:4000
+    restart: unless-stopped
+    networks:
+      - default
+      - apps
+  backend:
+    image: ghcr.io/burtek/dtrw-app-apteczka/backend:${VERSION_TAG}
+    container_name: apteczka_backend
+    environment:
+      PORT: 4000
+      DB_FILE_NAME: /data/sqlite.db
+    env_file:
+      - path: .apteczka.env
+        required: false
+    volumes:
+      - ./sqlite-data:/data
+    restart: unless-stopped
+    networks:
+      - default
+networks:
+  default:
+    internal: true
+  apps:
+    external: true
+    name: apps
