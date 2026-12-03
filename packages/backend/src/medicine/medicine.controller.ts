@@ -11,7 +11,7 @@ const medicineController: FastifyPluginCallback = (instance, options, done) => {
 
     f.get(
         '/',
-        async () => await f.medicineService.getMedicines()
+        async () => await f.medicineService.getMedicinesExpanded()
     );
 
     done();

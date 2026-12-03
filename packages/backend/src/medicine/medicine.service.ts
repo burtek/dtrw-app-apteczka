@@ -12,8 +12,25 @@ class MedicineService {
     constructor(private readonly app: FastifyInstance) {
     }
 
+    async getMedicine(id: number) {
+        return await this.app.database.db.query.medicines.findFirst({ where: { id } });
+    }
+
     async getMedicines() {
         return await this.app.database.db.query.medicines.findMany();
+    }
+
+    async getMedicinesExpanded() {
+        return await this.app.database.db.query.medicines.findMany({
+            with: {
+                variants: {
+                    with: {
+                        stock: true,
+                        form: true
+                    }
+                }
+            }
+        });
     }
 }
 

@@ -1,10 +1,10 @@
 {
+  "id": "00b84570-21c0-4f56-8af7-62bfca66ef98",
+  "prevIds": [
+    "3813e9a7-4525-4e62-b29d-ab4076849397"
+  ],
   "version": "7",
   "dialect": "sqlite",
-  "id": "6c27012c-fb6c-4040-856b-e04ad570fd97",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
   "ddl": [
     {
       "name": "medicine-forms",
@@ -16,6 +16,10 @@
     },
     {
       "name": "medicine-stock",
+      "entityType": "tables"
+    },
+    {
+      "name": "medicine-variants",
       "entityType": "tables"
     },
     {
@@ -70,16 +74,6 @@
     },
     {
       "table": "medicines",
-      "name": "description",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "medicines",
       "name": "is_otc",
       "type": "integer",
       "notNull": true,
@@ -100,17 +94,7 @@
     },
     {
       "table": "medicine-stock",
-      "name": "medicine_id",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "medicine-stock",
-      "name": "medicine_form_id",
+      "name": "medicine_variant_id",
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
@@ -143,16 +127,6 @@
       "name": "expiration_date",
       "type": "text",
       "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "medicine-stock",
-      "name": "expiration_opened_rule",
-      "type": "text",
-      "notNull": false,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -199,8 +173,82 @@
       "entityType": "columns"
     },
     {
+      "table": "medicine-variants",
+      "name": "id",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "medicine_id",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "form_id",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "strength_desc",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "description",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "expiration_opened_rule",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
       "table": "medicine-stock",
-      "name": "medicine_id_idx",
+      "name": "stock_medicine_id_idx",
+      "columns": [
+        {
+          "value": "medicine_variant_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "variant_medicine_id_idx",
       "columns": [
         {
           "value": "medicine_id",
@@ -213,8 +261,59 @@
       "entityType": "indexes"
     },
     {
+      "table": "medicine-variants",
+      "name": "variant_form_id_idx",
+      "columns": [
+        {
+          "value": "form_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "variant_medicine_form_idx",
+      "columns": [
+        {
+          "value": "medicine_id",
+          "isExpression": false
+        },
+        {
+          "value": "form_id",
+          "isExpression": false
+        },
+        {
+          "value": "strength_desc",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
       "table": "medicine-stock",
-      "name": "fk_medicine-stock_medicine_id_medicines_id_fk",
+      "name": "fk_medicine-stock_medicine_variant_id_medicine-variants_id_fk",
+      "columns": [
+        "medicine_variant_id"
+      ],
+      "tableTo": "medicine-variants",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "fk_medicine-variants_medicine_id_medicines_id_fk",
       "columns": [
         "medicine_id"
       ],
@@ -228,10 +327,10 @@
       "entityType": "fks"
     },
     {
-      "table": "medicine-stock",
-      "name": "fk_medicine-stock_medicine_form_id_medicine-forms_id_fk",
+      "table": "medicine-variants",
+      "name": "fk_medicine-variants_form_id_medicine-forms_id_fk",
       "columns": [
-        "medicine_form_id"
+        "form_id"
       ],
       "tableTo": "medicine-forms",
       "columnsTo": [
@@ -268,6 +367,24 @@
       ],
       "nameExplicit": false,
       "entityType": "pks"
+    },
+    {
+      "table": "medicine-variants",
+      "name": "medicine-variants_pk",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "medicine-forms",
+      "name": "medicine-forms_name_unique",
+      "columns": [
+        "name"
+      ],
+      "nameExplicit": false,
+      "entityType": "uniques"
     }
   ],
   "renames": []
