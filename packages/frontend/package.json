@@ -15,8 +15,12 @@
     "test:watch": "vitest watch"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
+    "antd": "^6.7.2",
+    "dayjs": "^1.11.23",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "react-redux": "^9.3.1"
   },
   "devDependencies": {
     "@dtrw/eslint-config": "catalog:",
