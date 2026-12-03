@@ -13,7 +13,6 @@ catalog: #only tollings, no runtime deps here
   vite: ^8.3.0
   vitest: ^5.0.0
 allowBuilds:
-  better-sqlite3: true
   core-js: true
   esbuild: true
   unrs-resolver: true
