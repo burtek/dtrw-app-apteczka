@@ -1,4 +1,4 @@
--- Custom SQL migration file, put your code below! --
+-- Custom SQL migration file, put your code below! ---- Custom SQL migration file, put your code below! --
 
 INSERT INTO `medicine-forms` (`name`, `unit_type`)
     VALUES  ('tabletka', 'item'),

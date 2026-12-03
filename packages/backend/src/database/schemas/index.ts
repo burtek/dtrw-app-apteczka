@@ -3,13 +3,24 @@ import { defineRelations } from 'drizzle-orm';
 import { medicineForms } from './forms.js';
 import { medicines } from './medicines.js';
 import { medicineStocks } from './stock.js';
+import { medicineVariants } from './variant.js';
 
 
-export const relations = defineRelations({ medicines, medicineForms, medicineStocks }, r => ({
+export const relations = defineRelations({ medicineVariants, medicines, medicineForms, medicineStocks }, r => ({
+    medicineVariants: {
+        stock: r.many.medicineStocks({
+            from: r.medicineVariants.id,
+            to: r.medicineStocks.medicineVariantId
+        }),
+        form: r.one.medicineForms({
+            from: r.medicineVariants.formId,
+            to: r.medicineForms.id
+        })
+    },
     medicines: {
-        stocks: r.many.medicineStocks({
+        variants: r.many.medicineVariants({
             from: r.medicines.id,
-            to: r.medicineStocks.medicineId
+            to: r.medicineVariants.medicineId
         })
     }
 }));
