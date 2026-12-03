@@ -12,7 +12,7 @@ export const medicineStocks = sqliteTable('medicine-stock', t => ({
     fullAmount: t.integer('full_amount').notNull(),
     currentAmount: t.integer('current_amount').notNull(),
     expirationDefault: t.text('expiration_date').notNull(),
-    expirationOpenedRule: t.text('expiration_opened_rule'),
+    expirationOpenedRule: t.text('expiration_opened_rule', { mode: 'json' }).$type<{ amount: number; unit: 'day' | 'week' | 'month' }>(),
     expirationOpened: t.text('expiration_opened'),
 
     tags: t.text('tags', { mode: 'json' }).$type<string[]>().default([])
