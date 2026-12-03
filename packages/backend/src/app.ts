@@ -9,8 +9,12 @@ import databaseProvider from './database/database.provider.js';
 import { errorHandler } from './errors/handler.js';
 import healthController from './health/health.controller.js';
 import healthService from './health/health.service.js';
-import helloWorldController from './helloworld/helloworld.controller.js';
-import helloworldService from './helloworld/helloworld.service.js';
+import medicineController from './medicine/medicine.controller.js';
+import medicineService from './medicine/medicine.service.js';
+import medicineFormController from './medicine-form/medicine-form.controller.js';
+import medicineFormService from './medicine-form/medicine-form.service.js';
+import medicineStockController from './medicine-stock/medicine-stock.controller.js';
+import medicineStockService from './medicine-stock/medicine-stock.service.js';
 
 
 export async function createApp(opts: FastifyServerOptions = {}) {
@@ -34,13 +38,17 @@ export async function createApp(opts: FastifyServerOptions = {}) {
     // Services
     createPluginRegistry(app)
         .use(healthService)
-        .use(helloworldService)
+        .use(medicineFormService)
+        .use(medicineService)
+        .use(medicineStockService)
         .use(databaseProvider)
         .registerAll();
 
     // Controllers
     app.register(healthController, { prefix: '/health' });
-    app.register(helloWorldController, { prefix: '/hello' });
+    app.register(medicineFormController, { prefix: '/medicine-form' });
+    app.register(medicineController, { prefix: '/medicine' });
+    app.register(medicineStockController, { prefix: '/medicine-stock' });
 
     return {
         app,
