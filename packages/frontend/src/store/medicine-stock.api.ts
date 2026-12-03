@@ -19,12 +19,10 @@ export const medicineStockApi = createApi({
 
 export interface MedicineStock {
     id: number;
-    medicineId: number;
-    medicineFormId: number;
+    medicineVariantId: number;
     fullAmount: number;
     currentAmount: number;
     expirationDefault: string;
-    expirationOpenedRule: { amount: number; unit: 'day' | 'week' | 'month' } | null;
     expirationOpened: string | null;
     tags: string[];
     notes: string | null;
