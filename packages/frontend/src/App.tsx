@@ -5,9 +5,6 @@ import dayjs from 'dayjs';
 import type { Duration } from 'dayjs/plugin/duration';
 import { useMemo } from 'react';
 
-import type { MedicineForm } from './store/medicine-form.api';
-import { useGetMedicineFormsQuery } from './store/medicine-form.api';
-import { useGetMedicineStocksQuery } from './store/medicine-stock.api';
 import { useGetMedicinesQuery } from './store/medicine.api';
 
 
@@ -18,25 +15,26 @@ const columns: ColumnsType<MedicineRow> = [
     },
     {
         title: 'Opis',
-        dataIndex: 'description'
+        dataIndex: ['stock', 'description']
     },
     {
         title: 'Zużycie',
         dataIndex: ['stock', 'currentAmount'],
         render: (currentAmount: number, row) => {
-            if (!row.stock) {
-                return 'brak';
+            if (row.stock) {
+                const { fullAmount } = row.stock;
+                switch (row.stock.formType) {
+                    case 'item':
+                        return `${currentAmount}/${fullAmount}`;
+                    case '%':
+                        return `${currentAmount}%`;
+                    case 'ml':
+                        return `${currentAmount}ml/${fullAmount}ml (${Math.floor(100 * currentAmount / fullAmount)}%)`;
+                    case null:
+                        return '?';
+                }
             }
-            const { fullAmount } = row.stock;
-            switch (row.stock.formType) {
-                case 'item':
-                    return `${currentAmount}/${fullAmount}`;
-                case '%':
-                    return `${currentAmount}%`;
-                case 'ml':
-                    return `${currentAmount}ml/${fullAmount}ml (${Math.floor(100 * currentAmount / fullAmount)}%)`;
-            }
-            return '?';
+            return 'brak';
         }
     },
     {
@@ -65,76 +63,65 @@ const columns: ColumnsType<MedicineRow> = [
 ];
 
 function App() {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { data: medicines, isFetching: isFetchingMedicines, isError: isErrorMedicines } = useGetMedicinesQuery();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { data: medicineStocks, isFetching: isFetchingMedicineStocks, isError: isErrorMedicineStocks } = useGetMedicineStocksQuery();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { data: medicineForms, isFetching: isFetchingMedicineForms, isError: isErrorMedicineForms } = useGetMedicineFormsQuery();
+    const { data: medicines, isFetching: isFetchingMedicines } = useGetMedicinesQuery();
 
     const sourceData = useMemo<MedicineRow[]>(() => {
-        if (!medicines || !medicineStocks) {
+        if (!medicines) {
             return [];
         }
 
-        const forms: Record<number, MedicineForm> = medicineForms?.reduce<Record<number, MedicineForm>>(
-            (acc, curr) => {
-                acc[curr.id] = curr;
-                return acc;
-            },
-            {}
-        ) ?? {};
-
         return medicines.flatMap((med): MedicineRow[] => {
-            const stock = medicineStocks.filter(s => s.medicineId === med.id);
-
-            if (!stock.length) {
+            if (!med.variants.some(v => v.stock.length > 0)) {
                 return [{
                     rowId: `${med.id}`,
                     medicineId: med.id,
-                    stockId: -1,
 
                     name: med.name,
-                    description: med.description,
                     isOTC: med.isOTC,
 
                     stock: null
                 }];
             }
-            return stock.map(s => ({
-                rowId: `${med.id}-${s.id}`,
-                medicineId: med.id,
-                stockId: s.id,
 
-                name: med.name,
-                description: med.description,
-                isOTC: med.isOTC,
-
-                stock: {
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                    formType: forms[s.medicineFormId]?.unit,
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                    formName: forms[s.medicineFormId]?.name ?? String(s.medicineFormId),
-                    fullAmount: s.fullAmount,
-                    currentAmount: s.currentAmount,
-                    expirationDefault: dayjs(s.expirationDefault),
-                    expirationOpenedRule: s.expirationOpenedRule
-                        ? dayjs.duration(s.expirationOpenedRule.amount, s.expirationOpenedRule.unit)
-                        : null,
-                    expirationOpened: s.expirationOpened ? dayjs(s.expirationOpened) : null,
-                    tags: s.tags,
-                    notes: s.notes ?? '',
-                    lastCheck: dayjs(s.lastCheck)
+            return med.variants.flatMap((variant): MedicineRow[] => {
+                if (!variant.stock.length) {
+                    return [];
                 }
-            }));
+
+                return variant.stock.map(stock => ({
+                    rowId: `${med.id}-${variant.id}-${stock.id}`,
+                    medicineId: med.id,
+
+                    name: med.name,
+                    isOTC: med.isOTC,
+
+                    stock: {
+                        variantId: variant.id,
+                        stockId: stock.id,
+                        description: variant.description,
+                        formType: variant.form?.unit ?? null,
+                        formName: variant.form?.name ?? String(variant.formId),
+                        fullAmount: stock.fullAmount,
+                        currentAmount: stock.currentAmount,
+                        expirationDefault: dayjs(stock.expirationDefault),
+                        expirationOpenedRule: variant.expirationOpenedRule
+                            ? dayjs.duration(variant.expirationOpenedRule.amount, variant.expirationOpenedRule.unit)
+                            : null,
+                        expirationOpened: stock.expirationOpened ? dayjs(stock.expirationOpened) : null,
+                        tags: stock.tags,
+                        notes: stock.notes,
+                        lastCheck: dayjs(stock.lastCheck)
+                    }
+                }));
+            });
         });
-    }, [medicines, medicineStocks, medicineForms]);
+    }, [medicines]);
 
     return (
         <Table
             dataSource={sourceData}
             columns={columns}
-            loading={isFetchingMedicineForms || isFetchingMedicineStocks || isFetchingMedicines}
+            loading={isFetchingMedicines}
             rowKey="rowId"
         />
     );
@@ -145,7 +132,10 @@ export default App;
 
 
 interface MedicineStockData {
-    formType: 'item' | 'ml' | '%';
+    variantId: number;
+    stockId: number;
+    description: string;
+    formType: 'item' | 'ml' | '%' | null;
     formName: string;
     fullAmount: number;
     currentAmount: number;
@@ -160,9 +150,7 @@ interface MedicineStockData {
 interface MedicineRow {
     rowId: string;
     medicineId: number;
-    stockId: number;
     name: string;
-    description: string;
     isOTC: boolean;
     stock: MedicineStockData | null;
 }
