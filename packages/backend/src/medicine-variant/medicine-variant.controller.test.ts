@@ -169,7 +169,7 @@ describe('MedicineVariantController', () => {
             expect(response.statusCode).toBe(400);
         });
 
-        it('should return 400 for missing strength', async () => {
+        it('should allow creating variant without strength', async () => {
             const forms = await app.medicineFormService.getForms();
             const medicine = await app.medicineService.createMedicine({
                 name: 'Test',
@@ -187,7 +187,12 @@ describe('MedicineVariantController', () => {
                 }
             });
 
-            expect(response.statusCode).toBe(400);
+            expect(response.statusCode).toBe(201);
+
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+            const variant = JSON.parse(response.body) as { strength: number | null };
+
+            expect(variant.strength).toBeNull();
         });
 
         it('should persist created variant', async () => {

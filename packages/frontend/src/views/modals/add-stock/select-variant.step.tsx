@@ -16,9 +16,10 @@ function SelectVariantStep({ onNewVariant, onVariantSelect }: Props) {
         () => variants.map(v => {
             const medicine = medicines.find(med => med.id === v.medicineId);
             const form = forms.find(f => f.id === v.formId);
+            const strengthLabel = v.strength === null ? '' : ` (${v.strength})`;
             return {
                 value: v.id,
-                label: `${medicine?.name}: ${form?.name} (${v.strength})`
+                label: `${medicine?.name}: ${form?.name}${strengthLabel}`
             };
         }),
         [forms, medicines, variants]

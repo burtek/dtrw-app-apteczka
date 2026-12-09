@@ -25,7 +25,7 @@ export interface MedicineVariant {
     id: number;
     medicineId: number;
     formId: number;
-    strength: number;
+    strength: number | null;
     description: string;
     expirationOpenedRule: { amount: number; unit: 'day' | 'week' | 'month' } | null;
 }

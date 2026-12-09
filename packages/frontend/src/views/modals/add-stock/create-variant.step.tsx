@@ -34,7 +34,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
 
     const handleCreate = useCallback(
         async () => {
-            if (!formId || !description || !strength || (expRule && (!expRule.amount || !expRule.unit))) {
+            if (!formId || !description || (expRule && (!expRule.amount || !expRule.unit))) {
                 return;
             }
             const result = await createVariant({
@@ -145,7 +145,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
             )}
             <Button
                 onClick={handleCreate}
-                disabled={!formId || !description || !strength || (!!expRule && (!expRule.amount || !expRule.unit)) || isLoading}
+                disabled={!formId || !description || (!!expRule && (!expRule.amount || !expRule.unit)) || isLoading}
             >
                 Stwórz lek
             </Button>
