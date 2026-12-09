@@ -1,7 +1,7 @@
 {
-  "id": "00b84570-21c0-4f56-8af7-62bfca66ef98",
+  "id": "5d6d9da8-e2f8-4ba5-84e8-132f439da93e",
   "prevIds": [
-    "3813e9a7-4525-4e62-b29d-ab4076849397"
+    "86941e46-e9ee-4f2d-994d-9c6de3a17460"
   ],
   "version": "7",
   "dialect": "sqlite",
@@ -186,7 +186,7 @@
       "table": "medicine-variants",
       "name": "medicine_id",
       "type": "integer",
-      "notNull": false,
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -196,7 +196,7 @@
       "table": "medicine-variants",
       "name": "form_id",
       "type": "integer",
-      "notNull": false,
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,

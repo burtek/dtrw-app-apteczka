@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/object-curly-newline */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';

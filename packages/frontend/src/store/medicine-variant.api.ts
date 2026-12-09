@@ -13,17 +13,24 @@ export const medicineVariantApi = createApi({
                 { id: 'LIST', type: 'MEDICINE_VARIANT' },
                 ...res.map(r => ({ id: r.id, type: 'MEDICINE_VARIANT' as const }))
             ]
+        }),
+        addVariant: build.mutation<MedicineVariant, Omit<MedicineVariant, 'id'>>({
+            query: body => ({ url: '/medicine-variant', method: 'POST', body }),
+            invalidatesTags: [{ id: 'LIST', type: 'MEDICINE_VARIANT' }]
         })
     })
 });
 
 export interface MedicineVariant {
     id: number;
-    medicineId: number | null;
-    formId: number | null;
+    medicineId: number;
+    formId: number;
     strength: number;
     description: string;
     expirationOpenedRule: { amount: number; unit: 'day' | 'week' | 'month' } | null;
 }
 
-export const { useGetMedicineVariantsQuery } = medicineVariantApi;
+export const {
+    useGetMedicineVariantsQuery,
+    useAddVariantMutation
+} = medicineVariantApi;

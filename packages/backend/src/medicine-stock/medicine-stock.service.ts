@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
 import { meta as databaseProviderMeta } from '../database/database.provider.js';
+import type { InsertMedicineStock } from '../database/schemas/stock.js';
+import { medicineStocks } from '../database/schemas/stock.js';
 
 
 const name = 'medicine-stock-service';
@@ -10,6 +12,11 @@ export const meta = { name, decorator } as const;
 
 class MedicineStockService {
     constructor(private readonly app: FastifyInstance) {
+    }
+
+    async addStock({ medicineVariantId, fullAmount, currentAmount, expirationDefault, expirationOpened, tags, notes }: InsertMedicineStock) {
+        await this.app.database.db.insert(medicineStocks)
+            .values({ medicineVariantId, fullAmount, currentAmount, expirationDefault, expirationOpened, tags, notes, lastCheck: new Date() });
     }
 
     async getMedicineStock(id: number) {

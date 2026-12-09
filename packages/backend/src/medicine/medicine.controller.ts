@@ -1,8 +1,10 @@
 import type { FastifyPluginCallback } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import z from 'zod/v4';
 
 import { routeFp } from '../helpers/route-plugin.js';
 
+import { insertMedicineSchema } from './medicine.schema.js';
 import { meta as medicineServiceMeta } from './medicine.service.js';
 
 
@@ -11,7 +13,36 @@ const medicineController: FastifyPluginCallback = (instance, options, done) => {
 
     f.get(
         '/',
-        async () => await f.medicineService.getMedicinesExpanded()
+        async () => await f.medicineService.getMedicines()
+    );
+
+    f.get(
+        '/:id',
+        {
+            schema: {
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            const medicine = await f.medicineService.getMedicine(req.params.id);
+            if (medicine) {
+                reply.send(medicine);
+            }
+            reply.callNotFound();
+        }
+    );
+
+    f.post(
+        '/',
+        {
+            schema: {
+                body: insertMedicineSchema
+            }
+        },
+        async (req, reply) => {
+            const [medicine] = await f.medicineService.createMedicine(req.body);
+            reply.code(201).send(medicine);
+        }
     );
 
     done();

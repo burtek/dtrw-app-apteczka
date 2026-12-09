@@ -15,12 +15,22 @@ export const relations = defineRelations({ medicineVariants, medicines, medicine
         form: r.one.medicineForms({
             from: r.medicineVariants.formId,
             to: r.medicineForms.id
+        }),
+        medicine: r.one.medicines({
+            from: r.medicineVariants.medicineId,
+            to: r.medicines.id
         })
     },
     medicines: {
         variants: r.many.medicineVariants({
             from: r.medicines.id,
             to: r.medicineVariants.medicineId
+        })
+    },
+    medicineStocks: {
+        variant: r.one.medicineVariants({
+            from: r.medicineStocks.medicineVariantId,
+            to: r.medicineVariants.id
         })
     }
 }));

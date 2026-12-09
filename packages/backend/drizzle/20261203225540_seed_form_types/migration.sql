@@ -9,7 +9,7 @@ INSERT INTO `medicine-forms` (`name`, `unit_type`)
             ('krople do oczu', 'ml'),
             ('krople doustne', 'ml'),
             ('maść', '%'),
-            ('sasetka', 'item'),
+            ('saszetka', 'item'),
             ('ampułka', 'item'),
             ('spray do gardła', '%'),
             ('inhalator', '%');

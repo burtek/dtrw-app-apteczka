@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
 import { meta as databaseProviderMeta } from '../database/database.provider.js';
+import type { InsertMedicineVariant } from '../database/schemas/variant.js';
+import { medicineVariants } from '../database/schemas/variant.js';
 
 
 const name = 'medicine-variant-service';
@@ -10,6 +12,11 @@ export const meta = { name, decorator } as const;
 
 class MedicineVariantService {
     constructor(private readonly app: FastifyInstance) {
+    }
+
+    async createVariant({ medicineId, formId, strength, description, expirationOpenedRule }: InsertMedicineVariant) {
+        return await this.app.database.db.insert(medicineVariants)
+            .values({ medicineId, formId, strength, description, expirationOpenedRule }).returning();
     }
 
     async getMedicineVariant(id: number) {
