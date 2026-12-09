@@ -17,10 +17,9 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
 injectWorkspacePackages: true
-peerDependencyRules:
-  allowedVersions:
-    "eslint-plugin-jsx-a11y>eslint": "10" # eslint-plugin-jsx-a11y development is stalled and technically requires eslint<10 but works good with eslint 10
 permissions:
+  "@parcel/watcher":
+    build: true
   "@reduxjs/toolkit":
     skills: [adopt-rtk-query, build-slices-and-selectors, debug-redux-toolkit-apps, design-state-ownership, handle-side-effects, migrate-to-modern-redux, modern-redux, redux-dataflow]
   drizzle-kit:

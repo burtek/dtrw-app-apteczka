@@ -25,8 +25,8 @@ CREATE TABLE `medicine-stock` (
 --> statement-breakpoint
 CREATE TABLE `medicine-variants` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
-	`medicine_id` integer,
-	`form_id` integer,
+	`medicine_id` integer NOT NULL,
+	`form_id` integer NOT NULL,
 	`strength_desc` integer NOT NULL,
 	`description` text NOT NULL,
 	`expiration_opened_rule` text,

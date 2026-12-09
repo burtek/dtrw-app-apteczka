@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
 import { meta as databaseProviderMeta } from '../database/database.provider.js';
+import type { InsertMedicine } from '../database/schemas/medicines.js';
+import { medicines } from '../database/schemas/medicines.js';
 
 
 const name = 'medicine-service';
@@ -12,25 +14,16 @@ class MedicineService {
     constructor(private readonly app: FastifyInstance) {
     }
 
+    async createMedicine({ name: medicineName, isOTC }: InsertMedicine) {
+        return await this.app.database.db.insert(medicines).values({ name: medicineName, isOTC }).returning();
+    }
+
     async getMedicine(id: number) {
         return await this.app.database.db.query.medicines.findFirst({ where: { id } });
     }
 
     async getMedicines() {
         return await this.app.database.db.query.medicines.findMany();
-    }
-
-    async getMedicinesExpanded() {
-        return await this.app.database.db.query.medicines.findMany({
-            with: {
-                variants: {
-                    with: {
-                        stock: true,
-                        form: true
-                    }
-                }
-            }
-        });
     }
 }
 

@@ -13,6 +13,11 @@ export const medicineStockApi = createApi({
                 { id: 'LIST', type: 'MEDICINE_STOCK' },
                 ...res.map(r => ({ id: r.id, type: 'MEDICINE_STOCK' as const }))
             ]
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+        addMedicineStock: build.mutation<void, Omit<MedicineStock, 'id' | 'lastCheck'>>({
+            query: body => ({ url: '/medicine-stock', method: 'POST', body }),
+            invalidatesTags: [{ id: 'LIST', type: 'MEDICINE_STOCK' }]
         })
     })
 });
@@ -29,4 +34,7 @@ export interface MedicineStock {
     lastCheck: string;
 }
 
-export const { useGetMedicineStocksQuery } = medicineStockApi;
+export const {
+    useGetMedicineStocksQuery,
+    useAddMedicineStockMutation
+} = medicineStockApi;

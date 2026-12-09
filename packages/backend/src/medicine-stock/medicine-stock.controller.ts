@@ -1,8 +1,11 @@
 import type { FastifyPluginCallback } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import z from 'zod/v4';
 
+import type { InsertMedicineStock } from '../database/schemas/stock.js';
 import { routeFp } from '../helpers/route-plugin.js';
 
+import { insertMedicineStockSchema } from './medicine-stock.schema.js';
 import { meta as medicineStockServiceMeta } from './medicine-stock.service.js';
 
 
@@ -12,6 +15,36 @@ const medicineStockController: FastifyPluginCallback = (instance, options, done)
     f.get(
         '/',
         async () => await f.medicineStockService.getMedicineStocks()
+    );
+
+    f.get(
+        '/:id',
+        {
+            schema: {
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            const stock = await f.medicineStockService.getMedicineStock(req.params.id);
+            if (stock) {
+                reply.send(stock);
+            }
+            reply.callNotFound();
+        }
+    );
+
+    f.post(
+        '/',
+        {
+            schema: {
+                body: insertMedicineStockSchema
+            }
+        },
+        async (req, reply) => {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+            await f.medicineStockService.addStock(req.body as InsertMedicineStock);
+            reply.code(201).send();
+        }
     );
 
     done();
