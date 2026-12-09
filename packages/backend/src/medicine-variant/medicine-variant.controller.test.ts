@@ -10,13 +10,223 @@ describe('MedicineVariantController', () => {
         app = await setupApp();
     });
 
-    it('should return medicine variant list', async () => {
-        const response = await app.inject({
-            method: 'GET',
-            url: '/medicine-variant'
+    describe('GET /medicine-variant', () => {
+        it('should return medicine variant list', async () => {
+            const response = await app.inject({
+                method: 'GET',
+                url: '/medicine-variant'
+            });
+
+            expect(response.statusCode).toBe(200);
+            expect(response.json()).toStrictEqual(expect.any(Array));
         });
 
-        expect(response.statusCode).toBe(200);
-        expect(response.json()).toStrictEqual(expect.any(Array));
+        it('should return array with correct properties', async () => {
+            const response = await app.inject({
+                method: 'GET',
+                url: '/medicine-variant'
+            });
+
+            expect(response.statusCode).toBe(200);
+
+            const variants = response.json<any[]>();
+            variants.forEach(variant => {
+                expect(variant).toHaveProperty('id');
+                expect(variant).toHaveProperty('medicineId');
+                expect(variant).toHaveProperty('formId');
+                expect(variant).toHaveProperty('strength');
+            });
+        });
+    });
+
+    describe('GET /medicine-variant/:id', () => {
+        it('should return a single variant by id', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Test Medicine',
+                isOTC: true
+            });
+
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Test variant',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(createResponse.statusCode).toBe(201);
+
+            const created = createResponse.json<{ id: number }>();
+            const variantId = created.id;
+
+            const response = await app.inject({
+                method: 'GET',
+                url: `/medicine-variant/${variantId}`
+            });
+
+            expect(response.statusCode).toBe(200);
+
+            const variant = response.json();
+
+            expect(variant).toMatchObject({
+                id: variantId,
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500
+            });
+        });
+
+        it('should return 404 for non-existent variant', async () => {
+            const response = await app.inject({
+                method: 'GET',
+                url: '/medicine-variant/99999'
+            });
+
+            expect(response.statusCode).toBe(404);
+        });
+
+        it('should return 400 for invalid id parameter', async () => {
+            const response = await app.inject({
+                method: 'GET',
+                url: '/medicine-variant/invalid'
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+    });
+
+    describe('POST /medicine-variant', () => {
+        it('should create a new variant with valid data', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Test Medicine',
+                isOTC: true
+            });
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Test variant',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(response.statusCode).toBe(201);
+
+            const variant = response.json();
+
+            expect(variant).toMatchObject({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                id: expect.any(Number)
+            });
+        });
+
+        it('should return 400 for missing medicineId', async () => {
+            const forms = await app.medicineFormService.getForms();
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Test',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for missing formId', async () => {
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Test',
+                isOTC: true
+            });
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    strength: 500,
+                    description: 'Test',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for missing strength', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Test',
+                isOTC: true
+            });
+
+            const response = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    description: 'Test',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should persist created variant', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Persistent',
+                isOTC: true
+            });
+
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Persistent variant',
+                    expirationOpenedRule: { amount: 21, unit: 'day' }
+                }
+            });
+
+            expect(createResponse.statusCode).toBe(201);
+
+            const created = createResponse.json<{ id: number }>();
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(getResponse.statusCode).toBe(200);
+
+            const retrieved = getResponse.json();
+
+            expect(retrieved).toMatchObject({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500
+            });
+        });
     });
 });

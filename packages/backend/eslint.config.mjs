@@ -19,5 +19,11 @@ export default config(
         settings: { 'import/resolver': { typescript: true } }
     },
     { rules: { 'new-cap': 'off' } }, // for nestjs decorators
-    { ignores: ['dist', 'node_modules', '.assembled'] }
+    { ignores: ['dist', 'node_modules', '.assembled'] },
+    {
+        files: ['**/*.test.ts'],
+        rules: {
+            'no-await-in-loop': 'off'
+        }
+    }
 );

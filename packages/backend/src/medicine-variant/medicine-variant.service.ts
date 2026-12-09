@@ -14,7 +14,7 @@ class MedicineVariantService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async createVariant({ medicineId, formId, strength, description, expirationOpenedRule }: InsertMedicineVariant) {
+    async createVariant({ medicineId, formId, strength, description, expirationOpenedRule }: Omit<InsertMedicineVariant, 'lastCheck'>) {
         return await this.app.database.db.insert(medicineVariants)
             .values({ medicineId, formId, strength, description, expirationOpenedRule }).returning();
     }

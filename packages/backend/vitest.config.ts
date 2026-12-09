@@ -11,6 +11,7 @@ export default defineConfig({
     resolve: { tsconfigPaths: true },
     test: {
         globals: true,
-        environment: 'node'
+        environment: 'node',
+        maxWorkers: 1
     }
 });
