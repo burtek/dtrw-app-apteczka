@@ -234,4 +234,136 @@ describe('MedicineVariantController', () => {
             });
         });
     });
+
+    describe('DELETE /medicine-variant/:id', () => {
+        it('should delete an existing variant', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant to Delete',
+                isOTC: true
+            });
+
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Delete test',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(createResponse.statusCode).toBe(201);
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse = await app.inject({
+                method: 'DELETE',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(deleteResponse.statusCode).toBe(200);
+        });
+
+        it('should return 404 when deleting non-existent variant', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine-variant/99999'
+            });
+
+            expect(response.statusCode).toBe(404);
+        });
+
+        it('should return 400 for invalid id parameter', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine-variant/invalid'
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for negative id', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine-variant/-1'
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should actually remove variant from database', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant Verify Delete',
+                isOTC: true
+            });
+
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Verify delete',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse = await app.inject({
+                method: 'DELETE',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(deleteResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(getResponse.statusCode).toBe(404);
+        });
+
+        it('should return 404 on second delete attempt', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant Delete Twice',
+                isOTC: true
+            });
+
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: 500,
+                    description: 'Double delete test',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse1 = await app.inject({
+                method: 'DELETE',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(deleteResponse1.statusCode).toBe(200);
+
+            const deleteResponse2 = await app.inject({
+                method: 'DELETE',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(deleteResponse2.statusCode).toBe(404);
+        });
+    });
 });

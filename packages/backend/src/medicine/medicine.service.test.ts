@@ -145,6 +145,56 @@ describe('MedicineService', () => {
         });
     });
 
+    describe('deleteMedicine', () => {
+        it('should delete an existing medicine', async () => {
+            const newMedicine = {
+                name: 'Medicine to Delete',
+                isOTC: true
+            };
+
+            const created = await app.medicineService.createMedicine(newMedicine);
+            const deleted = await app.medicineService.deleteMedicine(created[0].id);
+
+            expect(deleted).toHaveLength(1);
+            expect(deleted[0].id).toBe(created[0].id);
+        });
+
+        it('should return empty array when deleting non-existent medicine', async () => {
+            const deleted = await app.medicineService.deleteMedicine(99999);
+
+            expect(deleted).toHaveLength(0);
+        });
+
+        it('should actually remove medicine from database', async () => {
+            const newMedicine = {
+                name: 'Medicine to Verify Delete',
+                isOTC: false
+            };
+
+            const created = await app.medicineService.createMedicine(newMedicine);
+            await app.medicineService.deleteMedicine(created[0].id);
+            const retrieved = await app.medicineService.getMedicine(created[0].id);
+
+            expect(retrieved).toBeUndefined();
+        });
+
+        it('should return deleted medicine data', async () => {
+            const newMedicine = {
+                name: 'Delete Verification',
+                isOTC: true
+            };
+
+            const created = await app.medicineService.createMedicine(newMedicine);
+            const deleted = await app.medicineService.deleteMedicine(created[0].id);
+
+            expect(deleted[0]).toMatchObject({
+                id: created[0].id,
+                name: 'Delete Verification',
+                isOTC: true
+            });
+        });
+    });
+
     describe('data persistence', () => {
         it('should persist medicine data across multiple service calls', async () => {
             const newMedicine = {

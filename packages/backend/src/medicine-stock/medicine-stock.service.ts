@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
@@ -14,9 +15,15 @@ class MedicineStockService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async addStock({ medicineVariantId, fullAmount, currentAmount, expirationDefault, expirationOpened, tags, notes }: InsertMedicineStock) {
+    async addStock(entry: Omit<InsertMedicineStock, 'lastCheck'>) {
         await this.app.database.db.insert(medicineStocks)
-            .values({ medicineVariantId, fullAmount, currentAmount, expirationDefault, expirationOpened, tags, notes, lastCheck: new Date() });
+            .values({ ...entry, lastCheck: new Date() });
+    }
+
+    async deleteMedicineStock(id: number) {
+        return await this.app.database.db.delete(medicineStocks)
+            .where(eq(medicineStocks.id, id))
+            .returning();
     }
 
     async getMedicineStock(id: number) {
@@ -25,6 +32,13 @@ class MedicineStockService {
 
     async getMedicineStocks() {
         return await this.app.database.db.query.medicineStocks.findMany();
+    }
+
+    async patchMedicineStock(id: number, values: Omit<InsertMedicineStock, 'lastCheck'>) {
+        return await this.app.database.db.update(medicineStocks)
+            .set({ ...values, lastCheck: new Date() })
+            .where(eq(medicineStocks.id, id))
+            .returning();
     }
 }
 

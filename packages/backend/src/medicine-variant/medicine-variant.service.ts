@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
@@ -14,9 +15,15 @@ class MedicineVariantService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async createVariant({ medicineId, formId, strength, description, expirationOpenedRule }: Omit<InsertMedicineVariant, 'lastCheck'>) {
+    async createMedicineVariant({ medicineId, formId, strength, description, expirationOpenedRule }: Omit<InsertMedicineVariant, 'lastCheck'>) {
         return await this.app.database.db.insert(medicineVariants)
             .values({ medicineId, formId, strength, description, expirationOpenedRule }).returning();
+    }
+
+    async deleteMedicineVariant(id: number) {
+        return await this.app.database.db.delete(medicineVariants)
+            .where(eq(medicineVariants.id, id))
+            .returning();
     }
 
     async getMedicineVariant(id: number) {

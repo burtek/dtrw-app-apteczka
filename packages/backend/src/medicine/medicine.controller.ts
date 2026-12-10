@@ -45,6 +45,24 @@ const medicineController: FastifyPluginCallback = (instance, options, done) => {
         }
     );
 
+    f.delete(
+        '/:id',
+        {
+            schema: {
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            const deleted = await f.medicineService.deleteMedicine(req.params.id);
+
+            if (deleted.length === 0) {
+                reply.callNotFound();
+            } else {
+                reply.code(200).send();
+            }
+        }
+    );
+
     done();
 };
 

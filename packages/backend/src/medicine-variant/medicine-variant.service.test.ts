@@ -10,7 +10,7 @@ describe('MedicineVariantService', () => {
         app = await setupApp();
     });
 
-    describe('createVariant', () => {
+    describe('createMedicineVariant', () => {
         it('should create a new medicine variant with required fields', async () => {
             const forms = await app.medicineFormService.getForms();
             const medicine = await app.medicineService.createMedicine({
@@ -26,7 +26,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             };
 
-            const result = await app.medicineVariantService.createVariant(newVariant);
+            const result = await app.medicineVariantService.createMedicineVariant(newVariant);
 
             expect(result).toHaveLength(1);
             expect(result[0]).toMatchObject({
@@ -54,7 +54,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 7, unit: 'day' }
             };
 
-            const result = await app.medicineVariantService.createVariant(newVariant);
+            const result = await app.medicineVariantService.createMedicineVariant(newVariant);
 
             expect(result[0].medicineId).toBe(medicine[0].id);
             expect(result[0].formId).toBe(forms[0].id);
@@ -76,7 +76,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 14, unit: 'day' }
             };
 
-            const result = await app.medicineVariantService.createVariant(newVariant);
+            const result = await app.medicineVariantService.createMedicineVariant(newVariant);
 
             expect(result[0].id).toBeGreaterThan(0);
             expect(Number.isInteger(result[0].id)).toBe(true);
@@ -99,7 +99,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 21, unit: 'day' }
             };
 
-            const created = await app.medicineVariantService.createVariant(newVariant);
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
             const retrieved = await app.medicineVariantService.getMedicineVariant(created[0].id);
 
             expect(retrieved).toMatchObject(newVariant);
@@ -127,7 +127,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 28, unit: 'day' }
             };
 
-            const created = await app.medicineVariantService.createVariant(newVariant);
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
             const retrieved = await app.medicineVariantService.getMedicineVariant(created[0].id);
 
             expect(retrieved).toHaveProperty('id');
@@ -136,6 +136,84 @@ describe('MedicineVariantService', () => {
             expect(retrieved).toHaveProperty('strength');
             expect(retrieved).toHaveProperty('description');
             expect(retrieved).toHaveProperty('expirationOpenedRule');
+        });
+    });
+
+    describe('deleteMedicineVariant', () => {
+        it('should delete an existing variant', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant to Delete',
+                isOTC: true
+            });
+
+            const newVariant = {
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                description: 'Delete test',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            };
+
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
+            const deleted = await app.medicineVariantService.deleteMedicineVariant(created[0].id);
+
+            expect(deleted).toHaveLength(1);
+            expect(deleted[0].id).toBe(created[0].id);
+        });
+
+        it('should return empty array when deleting non-existent variant', async () => {
+            const deleted = await app.medicineVariantService.deleteMedicineVariant(99999);
+
+            expect(deleted).toHaveLength(0);
+        });
+
+        it('should actually remove variant from database', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant Verify Delete',
+                isOTC: false
+            });
+
+            const newVariant = {
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 250,
+                description: 'Verify delete',
+                expirationOpenedRule: { amount: 14, unit: 'day' }
+            };
+
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
+            await app.medicineVariantService.deleteMedicineVariant(created[0].id);
+            const retrieved = await app.medicineVariantService.getMedicineVariant(created[0].id);
+
+            expect(retrieved).toBeUndefined();
+        });
+
+        it('should return deleted variant data', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Variant Delete Verify Data',
+                isOTC: true
+            });
+
+            const newVariant = {
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 750,
+                description: 'Delete data check',
+                expirationOpenedRule: { amount: 21, unit: 'day' }
+            };
+
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
+            const deleted = await app.medicineVariantService.deleteMedicineVariant(created[0].id);
+
+            expect(deleted[0]).toMatchObject({
+                id: created[0].id,
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 750
+            });
         });
     });
 
@@ -172,7 +250,7 @@ describe('MedicineVariantService', () => {
 
             const createdIds: number[] = [];
             for (const variant of variants) {
-                const created = await app.medicineVariantService.createVariant(variant);
+                const created = await app.medicineVariantService.createMedicineVariant(variant);
                 createdIds.push(created[0].id);
             }
 
@@ -211,7 +289,7 @@ describe('MedicineVariantService', () => {
                 expirationOpenedRule: { amount: 15, unit: 'day' }
             };
 
-            const created = await app.medicineVariantService.createVariant(newVariant);
+            const created = await app.medicineVariantService.createMedicineVariant(newVariant);
             const retrieved1 = await app.medicineVariantService.getMedicineVariant(created[0].id);
             const retrieved2 = await app.medicineVariantService.getMedicineVariant(created[0].id);
 

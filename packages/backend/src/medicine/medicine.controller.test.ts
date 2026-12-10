@@ -218,4 +218,109 @@ describe('MedicineController', () => {
             expect(medicine1.name).toBe(medicine2.name);
         });
     });
+
+    describe('DELETE /medicine/:id', () => {
+        it('should delete an existing medicine', async () => {
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine',
+                payload: {
+                    name: 'Medicine to Delete',
+                    isOTC: true
+                }
+            });
+
+            expect(createResponse.statusCode).toBe(201);
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse = await app.inject({
+                method: 'DELETE',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(deleteResponse.statusCode).toBe(200);
+        });
+
+        it('should return 404 when deleting non-existent medicine', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine/99999'
+            });
+
+            expect(response.statusCode).toBe(404);
+        });
+
+        it('should return 400 for invalid id parameter', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine/invalid'
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for negative id', async () => {
+            const response = await app.inject({
+                method: 'DELETE',
+                url: '/medicine/-1'
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should actually remove medicine from database', async () => {
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine',
+                payload: {
+                    name: 'Medicine to Verify Delete',
+                    isOTC: true
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse = await app.inject({
+                method: 'DELETE',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(deleteResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(getResponse.statusCode).toBe(404);
+        });
+
+        it('should allow deleting medicine multiple times without error', async () => {
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine',
+                payload: {
+                    name: 'Medicine to Delete Twice',
+                    isOTC: true
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const deleteResponse1 = await app.inject({
+                method: 'DELETE',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(deleteResponse1.statusCode).toBe(200);
+
+            const deleteResponse2 = await app.inject({
+                method: 'DELETE',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(deleteResponse2.statusCode).toBe(404);
+        });
+    });
 });

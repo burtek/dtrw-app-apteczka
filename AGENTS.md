@@ -195,3 +195,4 @@ Current modules:
 - Keep backend tests SQLite-safe assumptions intact (`maxWorkers: 1`).
 - Keep API contracts synchronized between backend schemas and frontend interfaces.
 - For DB schema edits, always commit matching migration files from `packages/backend/drizzle/`.
+- Use only `pnpm`, do NOT use `npx`, `yarn` or `npm` unless instructed otherwise

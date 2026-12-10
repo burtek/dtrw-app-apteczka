@@ -42,8 +42,26 @@ const medicineVariantController: FastifyPluginCallback = (instance, options, don
         },
         async (req, reply) => {
             // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-            const [medicine] = await f.medicineVariantService.createVariant(req.body as InsertMedicineVariant);
+            const [medicine] = await f.medicineVariantService.createMedicineVariant(req.body as InsertMedicineVariant);
             reply.code(201).send(medicine);
+        }
+    );
+
+    f.delete(
+        '/:id',
+        {
+            schema: {
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            const deleted = await f.medicineVariantService.deleteMedicineVariant(req.params.id);
+
+            if (deleted.length === 0) {
+                reply.callNotFound();
+            } else {
+                reply.code(200).send();
+            }
         }
     );
 

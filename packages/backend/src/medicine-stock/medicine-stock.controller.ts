@@ -47,6 +47,44 @@ const medicineStockController: FastifyPluginCallback = (instance, options, done)
         }
     );
 
+    f.patch(
+        '/:id',
+        {
+            schema: {
+                body: insertMedicineStockSchema.partial(),
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+            const updates = await f.medicineStockService.patchMedicineStock(req.params.id, req.body as InsertMedicineStock);
+
+            if (updates.length === 0) {
+                reply.callNotFound();
+            } else {
+                reply.code(200).send();
+            }
+        }
+    );
+
+    f.delete(
+        '/:id',
+        {
+            schema: {
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            const deleted = await f.medicineStockService.deleteMedicineStock(req.params.id);
+
+            if (deleted.length === 0) {
+                reply.callNotFound();
+            } else {
+                reply.code(200).send();
+            }
+        }
+    );
+
     done();
 };
 

@@ -21,7 +21,7 @@ describe('MedicineStockService', () => {
                 name: 'Stock Test',
                 isOTC: true
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
                 strength: 500,
@@ -63,7 +63,7 @@ describe('MedicineStockService', () => {
                 name: 'Minimal Stock',
                 isOTC: false
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[1].id,
                 strength: 500,
@@ -98,7 +98,7 @@ describe('MedicineStockService', () => {
                 name: 'Timestamp Test',
                 isOTC: true
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
                 strength: 500,
@@ -144,7 +144,7 @@ describe('MedicineStockService', () => {
                 name: 'Retrieve Stock',
                 isOTC: true
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
                 strength: 500,
@@ -195,7 +195,7 @@ describe('MedicineStockService', () => {
                 name: 'Properties Stock',
                 isOTC: false
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[1].id,
                 strength: 500,
@@ -234,6 +234,215 @@ describe('MedicineStockService', () => {
         });
     });
 
+    describe('deleteMedicineStock', () => {
+        it('should delete an existing stock item', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Stock to Delete',
+                isOTC: true
+            });
+            const variant = await app.medicineVariantService.createMedicineVariant({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                description: 'Delete test',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            });
+
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const stockData = {
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                currentAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            };
+
+            await app.medicineStockService.addStock(stockData);
+            const stocks = await app.medicineStockService.getMedicineStocks();
+            const addedStock = stocks.find(s => s.medicineVariantId === variant[0].id);
+
+            expectDefined(addedStock);
+
+            const deleted = await app.medicineStockService.deleteMedicineStock(addedStock.id);
+
+            expect(deleted).toHaveLength(1);
+            expect(deleted[0].id).toBe(addedStock.id);
+        });
+
+        it('should return empty array when deleting non-existent stock item', async () => {
+            const deleted = await app.medicineStockService.deleteMedicineStock(99999);
+
+            expect(deleted).toHaveLength(0);
+        });
+
+        it('should actually remove stock from database', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Stock Verify Delete',
+                isOTC: true
+            });
+            const variant = await app.medicineVariantService.createMedicineVariant({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                description: 'Verify delete',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            });
+
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const stockData = {
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                currentAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            };
+
+            await app.medicineStockService.addStock(stockData);
+            const stocks = await app.medicineStockService.getMedicineStocks();
+            const addedStock = stocks.find(s => s.medicineVariantId === variant[0].id);
+
+            expectDefined(addedStock);
+
+            await app.medicineStockService.deleteMedicineStock(addedStock.id);
+            const retrieved = await app.medicineStockService.getMedicineStock(addedStock.id);
+
+            expect(retrieved).toBeUndefined();
+        });
+    });
+
+    describe('patchMedicineStock', () => {
+        it('should update stock currentAmount', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Stock to Patch',
+                isOTC: true
+            });
+            const variant = await app.medicineVariantService.createMedicineVariant({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                description: 'Patch test',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            });
+
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const stockData = {
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                currentAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            };
+
+            await app.medicineStockService.addStock(stockData);
+            const stocks = await app.medicineStockService.getMedicineStocks();
+            const addedStock = stocks.find(s => s.medicineVariantId === variant[0].id);
+
+            expectDefined(addedStock);
+
+            const updated = await app.medicineStockService.patchMedicineStock(addedStock.id, {
+                currentAmount: 15,
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            });
+
+            expect(updated).toHaveLength(1);
+            expect(updated[0].currentAmount).toBe(15);
+        });
+
+        it('should return empty array when patching non-existent stock', async () => {
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const updated = await app.medicineStockService.patchMedicineStock(99999, {
+                currentAmount: 10,
+                medicineVariantId: 1,
+                fullAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            });
+
+            expect(updated).toHaveLength(0);
+        });
+
+        it('should update lastCheck timestamp when patching', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Stock Patch Timestamp',
+                isOTC: true
+            });
+            const variant = await app.medicineVariantService.createMedicineVariant({
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: 500,
+                description: 'Timestamp test',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            });
+
+            const expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + 90);
+
+            const stockData = {
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                currentAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            };
+
+            await app.medicineStockService.addStock(stockData);
+            const stocks1 = await app.medicineStockService.getMedicineStocks();
+            const addedStock = stocks1.find(s => s.medicineVariantId === variant[0].id);
+
+            expectDefined(addedStock);
+
+            const originalLastCheck = addedStock.lastCheck;
+
+            await new Promise(resolve => {
+                setTimeout(resolve, 100);
+            });
+
+            await app.medicineStockService.patchMedicineStock(addedStock.id, {
+                currentAmount: 10,
+                medicineVariantId: variant[0].id,
+                fullAmount: 20,
+                expirationDefault: expirationDate.toISOString(),
+                expirationOpened: null,
+                tags: [],
+                notes: null
+            });
+
+            const stocks2 = await app.medicineStockService.getMedicineStocks();
+            const updatedStock = stocks2.find(s => s.id === addedStock.id);
+
+            expectDefined(updatedStock);
+
+            expect(updatedStock.lastCheck).not.toBe(originalLastCheck);
+        });
+    });
+
     describe('getMedicineStocks', () => {
         it('should return all stock items', async () => {
             const result = await app.medicineStockService.getMedicineStocks();
@@ -252,14 +461,14 @@ describe('MedicineStockService', () => {
                 isOTC: false
             });
 
-            const variant1 = await app.medicineVariantService.createVariant({
+            const variant1 = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine1[0].id,
                 formId: forms[0].id,
                 strength: 500,
                 description: 'Multi 1',
                 expirationOpenedRule: { amount: 15, unit: 'day' }
             });
-            const variant2 = await app.medicineVariantService.createVariant({
+            const variant2 = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine2[0].id,
                 formId: forms[1].id,
                 strength: 500,
@@ -322,7 +531,7 @@ describe('MedicineStockService', () => {
                 name: 'Persistence Stock',
                 isOTC: true
             });
-            const variant = await app.medicineVariantService.createVariant({
+            const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
                 strength: 500,

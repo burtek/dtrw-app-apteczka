@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyPluginCallback } from 'fastify';
 import fp from 'fastify-plugin';
 
@@ -16,6 +17,12 @@ class MedicineService {
 
     async createMedicine({ name: medicineName, isOTC }: InsertMedicine) {
         return await this.app.database.db.insert(medicines).values({ name: medicineName, isOTC }).returning();
+    }
+
+    async deleteMedicine(id: number) {
+        return await this.app.database.db.delete(medicines)
+            .where(eq(medicines.id, id))
+            .returning();
     }
 
     async getMedicine(id: number) {
