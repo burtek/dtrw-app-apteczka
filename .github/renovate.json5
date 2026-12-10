@@ -1,51 +1,82 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
   ],
-  "semanticCommits": "enabled",
-  "labels": ["dependencies"],
-  "assignees": ["@burtek"],
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "addLabels": ["security"],
-    "assignees": ["@burtek"]
+  semanticCommits: 'enabled',
+  labels: [
+    'dependencies',
+  ],
+  assignees: [
+    '@burtek',
+  ],
+  vulnerabilityAlerts: {
+    enabled: true,
+    addLabels: [
+      'security',
+    ],
+    assignees: [
+      '@burtek',
+    ],
   },
-  "rebaseWhen": "behind-base-branch",
-  "postUpdateOptions": ["pnpmDedupe"],
-  "packageRules": [
+  rebaseWhen: 'behind-base-branch',
+  postUpdateOptions: [
+    'pnpmDedupe',
+  ],
+  packageRules: [
     {
-      "matchDepTypes": ["peerDependencies"],
-      "enabled": false
+      matchDepTypes: [
+        'peerDependencies',
+      ],
+      enabled: false,
     },
     {
-      "matchDepTypes": ["devDependencies"],
-      "semanticCommitType": "chore"
+      matchDepTypes: [
+        'devDependencies',
+      ],
+      semanticCommitType: 'chore',
     },
     {
-      "matchDepTypes": ["dependencies"],
-      "semanticCommitType": "fix"
+      matchDepTypes: [
+        'dependencies',
+      ],
+      semanticCommitType: 'fix',
     },
     {
-      "matchManagers": ["github-actions"],
-      "labels": ["github-actions"],
-      "semanticCommitType": "ci",
-      "semanticCommitScope": "github-actions"
+      matchManagers: [
+        'github-actions',
+      ],
+      labels: [
+        'github-actions',
+      ],
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'github-actions',
     },
     {
-      "matchFileNames": ["**/Dockerfile"],
-      "labels": ["docker-tag"],
-      "semanticCommitType": "feat",
-      "semanticCommitScope": "docker"
+      matchFileNames: [
+        '**/Dockerfile',
+      ],
+      labels: [
+        'docker-tag',
+      ],
+      semanticCommitType: 'feat',
+      semanticCommitScope: 'docker',
     },
     {
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["UPDATE-MAJOR"]
+      matchUpdateTypes: [
+        'major',
+      ],
+      addLabels: [
+        'UPDATE-MAJOR',
+      ],
     },
     {
-      "groupName": "vite and rolldown",
-      "matchPackagePatterns": ["^vite$", "^rolldown$"],
-      "groupSlug": "vite-rolldown"
-    }
-  ]
+      groupName: 'vite and rolldown',
+      groupSlug: 'vite-rolldown',
+      matchPackageNames: [
+        '/^vite$/',
+        '/^rolldown$/',
+      ],
+    },
+  ],
 }
