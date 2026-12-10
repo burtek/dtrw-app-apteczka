@@ -5,7 +5,7 @@ This file is a fast orientation guide for coding agents working in this reposito
 ## 1) Project at a glance
 
 - **Repo type**: pnpm monorepo
-- **Runtime**: Node `26.14.0`
+- **Runtime**: Node `^26.14.0`
 - **Package manager**: pnpm `12.28.0`
 - **Workspace packages**: `packages/backend`, `packages/frontend`
 - **E2E tests**: root `tests/` with Playwright
