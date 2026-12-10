@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+import { AddStockModalProvider } from '../../context/addStockModal';
+
 import AddStockModal from './index';
 
 
@@ -49,7 +51,11 @@ describe('AddStockModal', () => {
     });
 
     it('should render add stock button', () => {
-        render(<AddStockModal />);
+        render(
+            <AddStockModalProvider>
+                <AddStockModal />
+            </AddStockModalProvider>
+        );
 
         const buttons = screen.getAllByRole('button');
 
@@ -57,7 +63,11 @@ describe('AddStockModal', () => {
     });
 
     it('should open modal with title and initial step', async () => {
-        render(<AddStockModal />);
+        render(
+            <AddStockModalProvider>
+                <AddStockModal />
+            </AddStockModalProvider>
+        );
 
         await openModal();
 
@@ -66,7 +76,11 @@ describe('AddStockModal', () => {
     });
 
     it('should render wizard step labels', async () => {
-        render(<AddStockModal />);
+        render(
+            <AddStockModalProvider>
+                <AddStockModal />
+            </AddStockModalProvider>
+        );
 
         await openModal();
 

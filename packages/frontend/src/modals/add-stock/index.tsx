@@ -1,6 +1,8 @@
 import { LeftOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Flex, FloatButton, Modal, Steps } from 'antd';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+
+import { useAddStockModal } from '../../context/addStockModal';
 
 import CreateMedicineStep from './create-medicine.step';
 import CreateVariantStep from './create-variant.step';
@@ -20,21 +22,21 @@ const STEP_TITLES: Record<WizardStepState['step'], string> = {
 };
 
 function AddStockModal() {
-    const [showModal, setShowModal] = useState(false);
-    const [currentStep, navigateStep, steps] = useWizardState(showModal);
+    const { isOpen, preSelectedVariant, close, openDefault } = useAddStockModal();
+    const [currentStep, navigateStep, steps] = useWizardState(isOpen, preSelectedVariant ?? undefined);
 
     const handleCancel = useCallback(
         () => {
-            setShowModal(false);
+            close();
         },
-        []
+        [close]
     );
 
     return (
         <>
             <Modal
                 title="Dodaj zapas"
-                open={showModal}
+                open={isOpen}
                 onCancel={handleCancel}
                 width={800}
                 // @ts-expect-error temp
@@ -92,9 +94,7 @@ function AddStockModal() {
             <FloatButton
                 type="default"
                 icon={<PlusOutlined />}
-                onClick={() => {
-                    setShowModal(true);
-                }}
+                onClick={openDefault}
             />
         </>
     );

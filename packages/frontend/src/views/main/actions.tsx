@@ -4,9 +4,10 @@ import { Dropdown, Modal } from 'antd';
 import type { ItemType as _ItemType, MenuItemType } from 'antd/es/menu/interface';
 import { useCallback, useMemo, useState } from 'react';
 
+import { useAddStockModal } from '../../context/addStockModal';
 import UpdateStockModal from '../../modals/update-stock';
 import { useDeleteMedicineStockEntryMutation } from '../../store/medicine-stock.api';
-import { useDeleteMedicineVariantMutation } from '../../store/medicine-variant.api';
+import { useDeleteMedicineVariantMutation, useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import { useDeleteMedicineMutation } from '../../store/medicine.api';
 
 import type { MedicineRow } from './types';
@@ -29,6 +30,9 @@ interface ActionItemType extends MenuItemType {
 type ItemType = _ItemType<ActionItemType>;
 
 function RowActions({ row }: Props) {
+    const { openWithVariant } = useAddStockModal();
+    const { data: medicineVariants = [] } = useGetMedicineVariantsQuery();
+
     const menuItems = useMemo<ItemType[]>(() => {
         const options: Array<ItemType | undefined | null | 0> = [
             {
@@ -67,19 +71,19 @@ function RowActions({ row }: Props) {
     const [deleteMedicine, { isLoading: isDeletingMedicine }] = useDeleteMedicineMutation();
 
     const handleRowAction = useCallback<NonNullable<NonNullable<DropdownProps['menu']>['onClick']>>(({ key }) => {
+        const { stock } = row;
         switch (key) {
             case ActionType.UPDATE_STOCK: {
-                if (!row.stock?.stockId) {
+                if (!stock?.stockId) {
                     return;
                 }
-                setUpdateModalState({ show: true, stockId: row.stock.stockId });
+                setUpdateModalState({ show: true, stockId: stock.stockId });
                 break;
             }
             case ActionType.REMOVE_STOCK: {
-                if (!row.stock?.stockId) {
+                if (!stock?.stockId) {
                     return;
                 }
-                const { stock } = row;
                 Modal.confirm({
                     title: 'Usunąć opakowanie?',
                     content: `${row.name}, ${stock.formName}, ważne do ${(stock.expirationOpened ?? stock.expirationDefault).format('DD/MM/YYYY')}`,
@@ -90,10 +94,9 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.REMOVE_VARIANT: {
-                if (!row.stock || row.stock.stockId) {
+                if (!stock || stock.stockId) {
                     return;
                 }
-                const { stock } = row;
                 Modal.confirm({
                     title: 'Usunąć wersję leku?',
                     content: `${row.name} - ${stock.formName}`,
@@ -104,7 +107,7 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.REMOVE_MEDICINE: {
-                if (row.stock) {
+                if (stock) {
                     return;
                 }
                 Modal.confirm({
@@ -117,17 +120,19 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.ADD_STOCK: {
-                if (!row.stock) {
-                    // eslint-disable-next-line no-useless-return
+                if (!stock) {
                     return;
                 }
-                // implement
+                const variant = medicineVariants.find(v => v.id === stock.variantId);
+                if (variant) {
+                    openWithVariant(variant);
+                }
                 break;
             }
             default:
                 // no-op
         }
-    }, [deleteMedicine, deleteStock, deleteVariant, row]);
+    }, [deleteMedicine, deleteStock, deleteVariant, medicineVariants, openWithVariant, row]);
 
     return (
         <>

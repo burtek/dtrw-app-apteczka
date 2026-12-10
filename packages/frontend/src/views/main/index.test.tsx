@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+import { AddStockModalProvider } from '../../context/addStockModal';
 import * as medicineFormApi from '../../store/medicine-form.api';
 import * as medicineStockApi from '../../store/medicine-stock.api';
 import * as medicineVariantApi from '../../store/medicine-variant.api';
@@ -57,14 +58,22 @@ describe('MainTableView', () => {
         ] as any);
     });
 
+    function renderWithProvider(component: React.ReactElement) {
+        return render(
+            <AddStockModalProvider>
+                {component}
+            </AddStockModalProvider>
+        );
+    }
+
     it('should render table component', () => {
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         expect(screen.getByRole('table')).toBeInTheDocument();
     });
 
     it('should display table headers', () => {
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         expect(screen.getByText('Nazwa')).toBeInTheDocument();
         expect(screen.getByText('Forma')).toBeInTheDocument();
@@ -120,7 +129,7 @@ describe('MainTableView', () => {
             isFetching: false
         } as any);
 
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         expect(screen.getByText('Paracetamol')).toBeInTheDocument();
 
@@ -152,7 +161,7 @@ describe('MainTableView', () => {
             isFetching: false
         } as any);
 
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         const table = screen.getByRole('table');
 
@@ -191,7 +200,7 @@ describe('MainTableView', () => {
             isFetching: false
         } as any);
 
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         expect(screen.getByText('Aspirin')).toBeInTheDocument();
 
@@ -239,7 +248,7 @@ describe('MainTableView', () => {
             isFetching: false
         } as any);
 
-        render(<MainTableView />);
+        renderWithProvider(<MainTableView />);
 
         expect(screen.getByText('Paracetamol')).toBeInTheDocument();
         expect(screen.getByText('Ibuprofen')).toBeInTheDocument();

@@ -21,8 +21,10 @@ type Action =
     | { type: 'pop'; step?: WizardStepState['step'] }
     | { type: 'reset' };
 
-export function useWizardState(showModal: boolean) {
-    const initialStep: WizardStepState = { step: 'select-variant' };
+export function useWizardState(showModal: boolean, initialVariant?: MedicineVariant) {
+    const initialStep: WizardStepState = initialVariant
+        ? { step: 'stock-details', variant: initialVariant }
+        : { step: 'select-variant' };
     const [state, dispatch] = useReducer((prevState: WizardState, action: Action): WizardState => {
         if (action.type === 'reset') {
             return [initialStep];
@@ -43,7 +45,7 @@ export function useWizardState(showModal: boolean) {
     }, [initialStep]);
 
     useEffect(() => {
-        if (!showModal) {
+        if (showModal) {
             dispatch({ type: 'reset' });
         }
     }, [showModal]);
