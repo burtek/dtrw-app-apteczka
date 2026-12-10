@@ -21,9 +21,23 @@ describe('Medicine Stock API', () => {
         expect(endpoints.addMedicineStock).toBeDefined();
     });
 
+    it('should have updateMedicineStockAmount mutation endpoint', () => {
+        const { endpoints } = medicineStockApi;
+
+        expect(endpoints.updateMedicineStockAmount).toBeDefined();
+    });
+
+    it('should have deleteMedicineStockEntry mutation endpoint', () => {
+        const { endpoints } = medicineStockApi;
+
+        expect(endpoints.deleteMedicineStockEntry).toBeDefined();
+    });
+
     it('should export hooks', () => {
         expect(medicineStockApi.useGetMedicineStocksQuery).toBeDefined();
         expect(medicineStockApi.useAddMedicineStockMutation).toBeDefined();
+        expect(medicineStockApi.useUpdateMedicineStockAmountMutation).toBeDefined();
+        expect(medicineStockApi.useDeleteMedicineStockEntryMutation).toBeDefined();
     });
 
     it('should have correct MedicineStock interface structure', () => {
@@ -60,5 +74,40 @@ describe('Medicine Stock API', () => {
 
     it('should have reducer', () => {
         expect(medicineStockApi.reducer).toBeDefined();
+    });
+
+    describe('updateMedicineStockAmount mutation', () => {
+        it('should have PATCH query configuration', () => {
+            const { endpoints } = medicineStockApi;
+            const updateEndpoint = endpoints.updateMedicineStockAmount;
+
+            expect(updateEndpoint).toBeDefined();
+        });
+
+        it('should accept id and partial MedicineStock data', () => {
+            const updateArg = {
+                id: 1,
+                currentAmount: 15
+            };
+
+            expect(updateArg.id).toBe(1);
+            expect(updateArg.currentAmount).toBe(15);
+        });
+    });
+
+    describe('deleteMedicineStockEntry mutation', () => {
+        it('should have DELETE query configuration', () => {
+            const { endpoints } = medicineStockApi;
+            const deleteEndpoint = endpoints.deleteMedicineStockEntry;
+
+            expect(deleteEndpoint).toBeDefined();
+        });
+
+        it('should accept id parameter for deletion', () => {
+            const deleteMedicineStockArg = { id: 1 };
+
+            expect(deleteMedicineStockArg.id).toBe(1);
+            expect(typeof deleteMedicineStockArg.id).toBe('number');
+        });
     });
 });

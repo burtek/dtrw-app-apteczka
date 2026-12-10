@@ -1,65 +1,69 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import * as medicineFormApi from '../store/medicine-form.api';
-import * as medicineStockApi from '../store/medicine-stock.api';
-import * as medicineVariantApi from '../store/medicine-variant.api';
-import * as medicineApi from '../store/medicine.api';
+import * as medicineFormApi from '../../store/medicine-form.api';
+import * as medicineStockApi from '../../store/medicine-stock.api';
+import * as medicineVariantApi from '../../store/medicine-variant.api';
+import * as medicineApi from '../../store/medicine.api';
 
-import { MainTableView } from './main';
+import { MainTableView } from '.';
 
 
-vi.mock('../store/medicine.api');
-vi.mock('../store/medicine-form.api');
-vi.mock('../store/medicine-variant.api');
-vi.mock('../store/medicine-stock.api');
+vi.mock('../../store/medicine.api');
+vi.mock('../../store/medicine-form.api');
+vi.mock('../../store/medicine-variant.api');
+vi.mock('../../store/medicine-stock.api');
 
 describe('MainTableView', () => {
     beforeEach(() => {
-        vi.resetAllMocks();
-    });
+        vi.clearAllMocks();
 
-    it('should render table component', () => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
 
+        // Mock mutation hooks
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        vi.mocked(medicineStockApi.useDeleteMedicineStockEntryMutation).mockReturnValue([
+            vi.fn(),
+            { isLoading: false }
+        ] as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        vi.mocked(medicineVariantApi.useDeleteMedicineVariantMutation).mockReturnValue([
+            vi.fn(),
+            { isLoading: false }
+        ] as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        vi.mocked(medicineApi.useDeleteMedicineMutation).mockReturnValue([
+            vi.fn(),
+            { isLoading: false }
+        ] as any);
+    });
+
+    it('should render table component', () => {
         render(<MainTableView />);
 
         expect(screen.getByRole('table')).toBeInTheDocument();
     });
 
     it('should display table headers', () => {
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
-            data: [],
-            isFetching: false
-        });
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
-            data: [],
-            isFetching: false
-        });
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
-            data: [],
-            isFetching: false
-        });
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
-            data: [],
-            isFetching: false
-        });
-
         render(<MainTableView />);
 
         expect(screen.getByText('Nazwa')).toBeInTheDocument();
@@ -95,28 +99,31 @@ describe('MainTableView', () => {
             }
         ];
 
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: mockStocks,
             isFetching: false
-        });
+        } as any);
 
         render(<MainTableView />);
 
         expect(screen.getByText('Paracetamol')).toBeInTheDocument();
 
-        // Multiple "Tablet" text appears in table (form name appears multiple times)
         const tabletElements = screen.getAllByText('Tablet');
 
         expect(tabletElements.length).toBeGreaterThan(0);
@@ -124,26 +131,29 @@ describe('MainTableView', () => {
     });
 
     it('should show loading state when fetching data', () => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: undefined,
             isFetching: true
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
 
         render(<MainTableView />);
 
-        // Loading is typically shown with a spinner
         const table = screen.getByRole('table');
 
         expect(table).toBeInTheDocument();
@@ -160,33 +170,35 @@ describe('MainTableView', () => {
             { id: 1, name: 'Tablet', unit: 'item' }
         ];
 
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
 
         render(<MainTableView />);
 
         expect(screen.getByText('Aspirin')).toBeInTheDocument();
 
-        // Multiple "Tablet" text appears in table (form name appears multiple times)
         const tabletElements = screen.getAllByText('Tablet');
 
         expect(tabletElements.length).toBeGreaterThan(0);
 
-        // Multiple "brak" text appears in table
         const brakElements = screen.getAllByText('brak');
 
         expect(brakElements.length).toBeGreaterThan(0);
@@ -206,22 +218,26 @@ describe('MainTableView', () => {
             { id: 2, name: 'Syrup', unit: 'ml' }
         ];
 
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
-        });
+        } as any);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
-        });
+        } as any);
 
         render(<MainTableView />);
 

@@ -1,0 +1,94 @@
+import { Checkbox } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import dayjs from 'dayjs';
+
+import RowActions from './actions';
+import styles from './main.module.scss';
+import type { MedicineRow } from './types';
+
+
+export const columns: ColumnsType<MedicineRow> = [
+    {
+        title: 'Nazwa',
+        dataIndex: 'name'
+    },
+    {
+        title: 'Forma',
+        dataIndex: ['stock', 'formName']
+    },
+    {
+        title: 'Opis',
+        dataIndex: ['stock', 'description']
+    },
+    {
+        title: 'Zużycie',
+        dataIndex: ['stock', 'currentAmount'],
+        render: (currentAmount: number, row) => {
+            if (row.stock?.stockId) {
+                const { fullAmount } = row.stock;
+                switch (row.stock.formType) {
+                    case 'item':
+                        return `${currentAmount}/${fullAmount}`;
+                    case '%':
+                        return `${currentAmount}%`;
+                    case 'ml':
+                        return `${currentAmount}ml/${fullAmount}ml (${Math.floor(100 * currentAmount / fullAmount)}%)`;
+                    case null:
+                        return '?';
+                }
+            }
+            return 'brak';
+        }
+    },
+    {
+        title: 'Data ważności',
+        dataIndex: ['stock', 'expirationDefault'],
+        render: (_value, row) => {
+            if (row.stock?.stockId) {
+                return dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).format('DD/MM/YYYY');
+            }
+            return 'brak';
+        },
+        onCell: row => {
+            let className: string | undefined;
+
+            if (!!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs())) {
+                // expired
+                className = styles.expired;
+            } else if (!!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs().add(4, 'weeks'))) {
+                // expiring in 4 weeks
+                className = styles.almostExpired;
+            }
+
+            return { className };
+        }
+    },
+    {
+        title: 'Na receptę',
+        dataIndex: 'isOTC',
+        render: (value: boolean) => (
+            <Checkbox
+                disabled
+                checked={!value}
+            />
+        )
+    },
+    {
+        title: 'Inwentaryzacja',
+        dataIndex: ['stock', 'lastCheck'],
+        render: (value?: string | null) => (value ? dayjs(value).format('DD/MM/YYYY HH:mm') : 'brak'),
+        onCell: row => {
+            const isExpired = !!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs().subtract(4, 'weeks'));
+
+            return {
+                className: isExpired ? styles.inventoryOutdated : undefined
+            };
+        }
+    },
+    {
+        title: '',
+        key: 'actions',
+        width: 50,
+        render: (_value, row) => <RowActions row={row} />
+    }
+];

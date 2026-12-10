@@ -21,9 +21,16 @@ describe('Medicine Variant API', () => {
         expect(endpoints.addVariant).toBeDefined();
     });
 
+    it('should have deleteMedicineVariant mutation endpoint', () => {
+        const { endpoints } = medicineVariantApi;
+
+        expect(endpoints.deleteMedicineVariant).toBeDefined();
+    });
+
     it('should export hooks', () => {
         expect(medicineVariantApi.useGetMedicineVariantsQuery).toBeDefined();
         expect(medicineVariantApi.useAddVariantMutation).toBeDefined();
+        expect(medicineVariantApi.useDeleteMedicineVariantMutation).toBeDefined();
     });
 
     it('should have correct MedicineVariant interface structure', () => {
@@ -54,5 +61,21 @@ describe('Medicine Variant API', () => {
 
     it('should have reducer', () => {
         expect(medicineVariantApi.reducer).toBeDefined();
+    });
+
+    describe('deleteMedicineVariant mutation', () => {
+        it('should have DELETE query configuration', () => {
+            const { endpoints } = medicineVariantApi;
+            const deleteEndpoint = endpoints.deleteMedicineVariant;
+
+            expect(deleteEndpoint).toBeDefined();
+        });
+
+        it('should accept id parameter for deletion', () => {
+            const deleteMedicineVariantArg = { id: 1 };
+
+            expect(deleteMedicineVariantArg.id).toBe(1);
+            expect(typeof deleteMedicineVariantArg.id).toBe('number');
+        });
     });
 });

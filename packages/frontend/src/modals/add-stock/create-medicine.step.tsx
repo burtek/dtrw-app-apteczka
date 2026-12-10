@@ -1,8 +1,8 @@
 import { Button, Input, Checkbox, Alert } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
-import type { Medicine } from '../../../store/medicine.api';
-import { useAddMedicineMutation } from '../../../store/medicine.api';
+import type { Medicine } from '../../store/medicine.api';
+import { useAddMedicineMutation } from '../../store/medicine.api';
 
 
 function CreateMedicineStep({ onMedicineSelect }: Props) {

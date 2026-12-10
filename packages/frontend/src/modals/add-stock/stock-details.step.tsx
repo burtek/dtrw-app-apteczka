@@ -1,15 +1,16 @@
-import { Button, Alert, InputNumber, Space, Flex, DatePicker } from 'antd';
+import { Button, Alert, Flex, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useGetMedicineFormsQuery } from '../../../store/medicine-form.api';
-import { useAddMedicineStockMutation } from '../../../store/medicine-stock.api';
-import type { MedicineVariant } from '../../../store/medicine-variant.api';
+import StockAmountInput from '../../components/stock-amount';
+import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
+import { useAddMedicineStockMutation } from '../../store/medicine-stock.api';
+import type { MedicineVariant } from '../../store/medicine-variant.api';
 
 
 function StockDetailsStep({ variant, onSaved }: Props) {
     const { data: forms = [] } = useGetMedicineFormsQuery();
-    const [addStock, { error, isLoading }] = useAddMedicineStockMutation();
+    const [addStock, { error, isLoading: isSaving }] = useAddMedicineStockMutation();
 
     const [currentAmount, setCurrentAmount] = useState<null | number>(null);
     const [fullAmount, setFullAmount] = useState<null | number>(null);
@@ -91,28 +92,15 @@ function StockDetailsStep({ variant, onSaved }: Props) {
                 align="center"
             >
                 Ilość leku:
-                <Space.Compact>
-                    <InputNumber
-                        styles={{ root: { flex: 1 } }}
-                        placeholder="Aktualna ilość leku"
-                        min={0}
-                        max={fullAmount ?? undefined}
-                        value={currentAmount}
-                        onChange={setCurrentAmount}
-                    />
-                    {formHandler.suffix && <Space.Addon>{formHandler.suffix}</Space.Addon>}
-                    <Space.Addon>/</Space.Addon>
-                    <InputNumber
-                        styles={{ root: { flex: 1 } }}
-                        placeholder="Ilość leku w opakowaniu"
-                        min={0}
-                        value={fullAmount}
-                        onChange={setFullAmount}
-                        disabled={setFull !== false}
-                    />
-                    {formHandler.suffix && <Space.Addon>{formHandler.suffix}</Space.Addon>}
-                </Space.Compact>
-                {formHandler.calcPercent && !!currentAmount && !!fullAmount && `(${Math.round(100 * currentAmount / fullAmount)}%)`}
+                <StockAmountInput
+                    currentAmount={currentAmount}
+                    onCurrentAmountChange={setCurrentAmount}
+                    fullAmount={fullAmount}
+                    onFullAmountChange={setFullAmount}
+                    disableFullAmount={setFull !== false}
+                    suffix={formHandler.suffix}
+                    showPercentage={formHandler.calcPercent}
+                />
             </Flex>
 
             <DatePicker
@@ -129,7 +117,8 @@ function StockDetailsStep({ variant, onSaved }: Props) {
             )}
             <Button
                 onClick={handleCreate}
-                disabled={!currentAmount || !fullAmount || currentAmount > fullAmount || isLoading}
+                disabled={!currentAmount || !fullAmount || currentAmount > fullAmount}
+                loading={isSaving}
             >
                 Stwórz lek
             </Button>

@@ -1,10 +1,10 @@
 import { Select, Button } from 'antd';
 import { useMemo } from 'react';
 
-import { useGetMedicineFormsQuery } from '../../../store/medicine-form.api';
-import type { MedicineVariant } from '../../../store/medicine-variant.api';
-import { useGetMedicineVariantsQuery } from '../../../store/medicine-variant.api';
-import { useGetMedicinesQuery } from '../../../store/medicine.api';
+import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
+import type { MedicineVariant } from '../../store/medicine-variant.api';
+import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
+import { useGetMedicinesQuery } from '../../store/medicine.api';
 
 
 function SelectVariantStep({ onNewVariant, onVariantSelect }: Props) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react';
 
-import type { MedicineVariant } from '../../../store/medicine-variant.api';
-import type { Medicine } from '../../../store/medicine.api';
+import type { MedicineVariant } from '../../store/medicine-variant.api';
+import type { Medicine } from '../../store/medicine.api';
 
 
 /*

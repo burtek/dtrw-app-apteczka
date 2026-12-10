@@ -1,9 +1,9 @@
 import { Button, Input, Alert, Select, Checkbox, InputNumber, Space } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
-import { useGetMedicineFormsQuery } from '../../../store/medicine-form.api';
-import type { MedicineVariant } from '../../../store/medicine-variant.api';
-import { useAddVariantMutation } from '../../../store/medicine-variant.api';
+import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
+import type { MedicineVariant } from '../../store/medicine-variant.api';
+import { useAddVariantMutation } from '../../store/medicine-variant.api';
 
 
 const pl = new Intl.PluralRules('pl-PL');

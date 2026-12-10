@@ -1,8 +1,8 @@
 import { Select, Button } from 'antd';
 import { useMemo } from 'react';
 
-import type { Medicine } from '../../../store/medicine.api';
-import { useGetMedicinesQuery } from '../../../store/medicine.api';
+import type { Medicine } from '../../store/medicine.api';
+import { useGetMedicinesQuery } from '../../store/medicine.api';
 
 
 function SelectMedicineStep({ onNewMedicine, onMedicineSelect }: Props) {

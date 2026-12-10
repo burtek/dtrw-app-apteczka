@@ -1,5 +1,5 @@
+import AddStockModal from './modals/add-stock';
 import { MainTableView } from './views/main';
-import AddStockModal from './views/modals/add-stock';
 
 
 function App() {

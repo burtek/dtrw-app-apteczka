@@ -17,6 +17,11 @@ export const medicineApi = createApi({
         addMedicine: build.mutation<Medicine, Omit<Medicine, 'id'>>({
             query: body => ({ url: '/medicine', method: 'POST', body }),
             invalidatesTags: [{ id: 'LIST', type: 'MEDICINE' }]
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+        deleteMedicine: build.mutation<void, { id: number }>({
+            query: ({ id }) => ({ url: `/medicine/${id}`, method: 'DELETE' }),
+            invalidatesTags: (_response, _error, { id }) => [{ id, type: 'MEDICINE' }, { id: 'LIST', type: 'MEDICINE' }]
         })
     })
 });
@@ -29,5 +34,6 @@ export interface Medicine {
 
 export const {
     useGetMedicinesQuery,
-    useAddMedicineMutation
+    useAddMedicineMutation,
+    useDeleteMedicineMutation
 } = medicineApi;
