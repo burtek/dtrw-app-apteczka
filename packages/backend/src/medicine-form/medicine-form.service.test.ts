@@ -25,7 +25,7 @@ describe('MedicineFormService', () => {
 
             expect(formNames).toContain('tabletka');
             expect(formNames).toContain('syrop');
-            expect(formNames).toContain('krople do nosa');
+            expect(formNames).toContain('spray do nosa');
             expect(formNames).toContain('maść');
         });
 
@@ -70,6 +70,10 @@ describe('MedicineFormService', () => {
             const ointmentForm = result.find(f => f.name === 'maść');
 
             expect(ointmentForm?.unit).toBe('%');
+
+            const noseSprayForm = result.find(f => f.name === 'spray do nosa');
+
+            expect(noseSprayForm?.unit).toBe('%');
         });
     });
 });

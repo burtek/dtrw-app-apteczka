@@ -53,7 +53,7 @@ describe('MedicineFormController', () => {
 
             expect(formNames).toContain('tabletka');
             expect(formNames).toContain('syrop');
-            expect(formNames).toContain('krople do nosa');
+            expect(formNames).toContain('spray do nosa');
         });
 
         it('should return consistent results on multiple calls', async () => {
