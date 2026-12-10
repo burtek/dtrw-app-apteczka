@@ -41,6 +41,11 @@
     {
       "matchUpdateTypes": ["major"],
       "addLabels": ["UPDATE-MAJOR"]
+    },
+    {
+      "groupName": "vite and rolldown",
+      "matchPackagePatterns": ["^vite$", "^rolldown$"],
+      "groupSlug": "vite-rolldown"
     }
   ]
 }
