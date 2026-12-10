@@ -22,7 +22,7 @@ const STEP_TITLES: Record<WizardStepState['step'], string> = {
 };
 
 function AddStockModal() {
-    const { isOpen, preSelectedVariant, close, openDefault } = useAddStockModal();
+    const { isOpen, openCycle, preSelectedVariant, close, openDefault } = useAddStockModal();
     const [currentStep, navigateStep, steps] = useWizardState(isOpen, preSelectedVariant ?? undefined);
 
     const handleCancel = useCallback(
@@ -43,7 +43,10 @@ function AddStockModal() {
                 // eslint-disable-next-line
                 footer={(_, { OkBtn, CancelBtn }) => []}
             >
-                <Flex vertical>
+                <Flex
+                    key={openCycle}
+                    vertical
+                >
                     <Flex
                         gap="small"
                         style={{ marginBottom: 16 }}
