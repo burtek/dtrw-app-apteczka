@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.1.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.0.1...v1.1.0) (2026-12-10)
+
+
+### Features
+
+* **backend:** support update-delete operations ([a1ec95f](https://github.com/burtek/dtrw-app-apteczka/commit/a1ec95fb51fe384f4bd607be69290bc2d90919db))
+* **deps:** update node.js to v26.15.0 ([#13](https://github.com/burtek/dtrw-app-apteczka/issues/13)) ([d92f22c](https://github.com/burtek/dtrw-app-apteczka/commit/d92f22c64d3031f04abd4f2872687901f26c745d))
+* **docker:** update nginx docker tag to v1.31.11 ([#16](https://github.com/burtek/dtrw-app-apteczka/issues/16)) ([8843d73](https://github.com/burtek/dtrw-app-apteczka/commit/8843d73dc3d5a6143019e89b40f601a2a8db706b))
+* **frontend:** add notes and tags ([34e9b94](https://github.com/burtek/dtrw-app-apteczka/commit/34e9b945464dd4c5b6d6a66fa6e37d70900b5fa0))
+* **frontend:** add stock management modals and update stock functionality ([814e4bc](https://github.com/burtek/dtrw-app-apteczka/commit/814e4bc5cde774b0434776148fd2ef7de9e11cbf))
+* **frontend:** wire add new Stock action ([892fe10](https://github.com/burtek/dtrw-app-apteczka/commit/892fe10a310bb5f736bbb7161be53c0764cc0337))
+* make medicine variant strength optional ([0bcef1a](https://github.com/burtek/dtrw-app-apteczka/commit/0bcef1a7b5c3b889cda8a3c8ef6dcc2ef73b2afe))
+* update node version range to be more permissive ([#21](https://github.com/burtek/dtrw-app-apteczka/issues/21)) ([3bfce19](https://github.com/burtek/dtrw-app-apteczka/commit/3bfce199537d9841f6ca77ccef2aaf8022094b64))
+
+
+### Bug Fixes
+
+* **frontend:** enable routing to API ([2f17d4c](https://github.com/burtek/dtrw-app-apteczka/commit/2f17d4ca2b41d5d331bb5827cd336b6436860aca))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @testing-library/user-event to v14.6.15 ([#18](https://github.com/burtek/dtrw-app-apteczka/issues/18)) ([c045ead](https://github.com/burtek/dtrw-app-apteczka/commit/c045eadf2aa78c7d4689f0519b5c339d38bb2465))
+* **deps:** update dependency @types/node to v26.6.12 ([#19](https://github.com/burtek/dtrw-app-apteczka/issues/19)) ([bd0a868](https://github.com/burtek/dtrw-app-apteczka/commit/bd0a8688871faf55b188da3fee5d243fc640f739))
+* **deps:** update dependency js-yaml to v5.6.0 ([#17](https://github.com/burtek/dtrw-app-apteczka/issues/17)) ([b2e1ca2](https://github.com/burtek/dtrw-app-apteczka/commit/b2e1ca20d0ce91f1c3d99a0c5d8b3d24ae05e3f1))
+* **deps:** update dependency jsdom to v31.1.0 ([#20](https://github.com/burtek/dtrw-app-apteczka/issues/20)) ([68507ea](https://github.com/burtek/dtrw-app-apteczka/commit/68507eacb98420f9bc45826e0854d4b40cda3a91))
+
+
+### Documentation
+
+* create README.md, AGENTS.md ([08af95f](https://github.com/burtek/dtrw-app-apteczka/commit/08af95f7ff1669a93aa6635a3295c76a03dc1773))
+
+
+### Continuous Integration
+
+* **renovate:** group vite and rolldown updates ([50e9e36](https://github.com/burtek/dtrw-app-apteczka/commit/50e9e36e948627ed54d97644652bb963a6d05c02))
+
 ## [1.0.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.0.0...v1.0.1) (2026-12-09)
 
 
