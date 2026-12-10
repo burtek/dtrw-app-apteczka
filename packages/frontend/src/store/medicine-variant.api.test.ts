@@ -38,7 +38,7 @@ describe('Medicine Variant API', () => {
             id: 1,
             medicineId: 1,
             formId: 1,
-            strength: 500,
+            strength: '500 mg',
             description: 'Test variant',
             expirationOpenedRule: null
         };
@@ -46,7 +46,7 @@ describe('Medicine Variant API', () => {
         expect(variant.id).toBe(1);
         expect(variant.medicineId).toBe(1);
         expect(variant.formId).toBe(1);
-        expect(variant.strength).toBe(500);
+        expect(variant.strength).toBe('500 mg');
         expect(variant.description).toBe('Test variant');
         expect(variant.expirationOpenedRule).toBeNull();
     });

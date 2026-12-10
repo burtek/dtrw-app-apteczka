@@ -53,7 +53,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Test variant',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -77,7 +77,7 @@ describe('MedicineVariantController', () => {
                 id: variantId,
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500
+                strength: '500 mg'
             });
         });
 
@@ -114,7 +114,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Test variant',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -127,7 +127,7 @@ describe('MedicineVariantController', () => {
             expect(variant).toMatchObject({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 id: expect.any(Number)
             });
         });
@@ -140,7 +140,7 @@ describe('MedicineVariantController', () => {
                 url: '/medicine-variant',
                 payload: {
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Test',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -160,7 +160,7 @@ describe('MedicineVariantController', () => {
                 url: '/medicine-variant',
                 payload: {
                     medicineId: medicine[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Test',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -190,7 +190,7 @@ describe('MedicineVariantController', () => {
             expect(response.statusCode).toBe(201);
 
             // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-            const variant = JSON.parse(response.body) as { strength: number | null };
+            const variant = JSON.parse(response.body) as { strength: null | string };
 
             expect(variant.strength).toBeNull();
         });
@@ -208,7 +208,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Persistent variant',
                     expirationOpenedRule: { amount: 21, unit: 'day' }
                 }
@@ -230,7 +230,7 @@ describe('MedicineVariantController', () => {
             expect(retrieved).toMatchObject({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500
+                strength: '500 mg'
             });
         });
     });
@@ -249,7 +249,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Delete test',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -307,7 +307,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Verify delete',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }
@@ -343,7 +343,7 @@ describe('MedicineVariantController', () => {
                 payload: {
                     medicineId: medicine[0].id,
                     formId: forms[0].id,
-                    strength: 500,
+                    strength: '500 mg',
                     description: 'Double delete test',
                     expirationOpenedRule: { amount: 30, unit: 'day' }
                 }

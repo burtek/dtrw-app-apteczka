@@ -24,7 +24,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Test',
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             });
@@ -66,7 +66,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[1].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Minimal test',
                 expirationOpenedRule: { amount: 14, unit: 'day' }
             });
@@ -101,7 +101,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Timestamp check',
                 expirationOpenedRule: { amount: 7, unit: 'day' }
             });
@@ -147,7 +147,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Retrieve test',
                 expirationOpenedRule: { amount: 21, unit: 'day' }
             });
@@ -198,7 +198,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[1].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Properties check',
                 expirationOpenedRule: { amount: 10, unit: 'day' }
             });
@@ -244,7 +244,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Delete test',
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             });
@@ -289,7 +289,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Verify delete',
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             });
@@ -330,7 +330,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Patch test',
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             });
@@ -394,7 +394,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Timestamp test',
                 expirationOpenedRule: { amount: 30, unit: 'day' }
             });
@@ -464,14 +464,14 @@ describe('MedicineStockService', () => {
             const variant1 = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine1[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Multi 1',
                 expirationOpenedRule: { amount: 15, unit: 'day' }
             });
             const variant2 = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine2[0].id,
                 formId: forms[1].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Multi 2',
                 expirationOpenedRule: { amount: 25, unit: 'day' }
             });
@@ -534,7 +534,7 @@ describe('MedicineStockService', () => {
             const variant = await app.medicineVariantService.createMedicineVariant({
                 medicineId: medicine[0].id,
                 formId: forms[0].id,
-                strength: 500,
+                strength: '500 mg',
                 description: 'Persistence test',
                 expirationOpenedRule: { amount: 18, unit: 'day' }
             });

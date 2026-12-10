@@ -89,7 +89,7 @@ describe('MainTableView', () => {
             { id: 1, name: 'Paracetamol', isOTC: true }
         ];
         const mockVariants = [
-            { id: 1, medicineId: 1, formId: 1, strength: 500, description: 'Tablet', expirationOpenedRule: null }
+            { id: 1, medicineId: 1, formId: 1, strength: '500 mg', description: 'Tablet', expirationOpenedRule: null }
         ];
         const mockForms = [
             { id: 1, name: 'Tablet', unit: 'item' }
@@ -173,7 +173,7 @@ describe('MainTableView', () => {
             { id: 1, name: 'Aspirin', isOTC: true }
         ];
         const mockVariants = [
-            { id: 1, medicineId: 1, formId: 1, strength: 500, description: 'Tablet', expirationOpenedRule: null }
+            { id: 1, medicineId: 1, formId: 1, strength: '500 mg', description: 'Tablet', expirationOpenedRule: null }
         ];
         const mockForms = [
             { id: 1, name: 'Tablet', unit: 'item' }
@@ -219,8 +219,8 @@ describe('MainTableView', () => {
             { id: 2, name: 'Ibuprofen', isOTC: true }
         ];
         const mockVariants = [
-            { id: 1, medicineId: 1, formId: 1, strength: 500, description: 'Tablet', expirationOpenedRule: null },
-            { id: 2, medicineId: 2, formId: 2, strength: 200, description: 'Syrup', expirationOpenedRule: null }
+            { id: 1, medicineId: 1, formId: 1, strength: '500 mg', description: 'Tablet', expirationOpenedRule: null },
+            { id: 2, medicineId: 2, formId: 2, strength: '200 mg', description: 'Syrup', expirationOpenedRule: null }
         ];
         const mockForms = [
             { id: 1, name: 'Tablet', unit: 'item' },

@@ -8,7 +8,7 @@ export const medicineVariants = sqliteTable('medicine-variants', t => ({
     id: t.integer('id').primaryKey({ autoIncrement: true }),
     medicineId: t.integer('medicine_id').references(() => medicines.id).notNull(),
     formId: t.integer('form_id').references(() => medicineForms.id).notNull(),
-    strength: t.integer('strength_desc'),
+    strength: t.text('strength_desc'),
     description: t.text('description').notNull(),
     expirationOpenedRule: t.text('expiration_opened_rule', { mode: 'json' }).$type<{ amount: number; unit: 'day' | 'week' | 'month' }>()
 }), t => [

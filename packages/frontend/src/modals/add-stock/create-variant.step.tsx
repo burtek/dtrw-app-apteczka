@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Divider, Form, Input, InputNumber, Select, Space } from 'antd';
+import { Alert, Button, Checkbox, Divider, Form, Input, Select, Space } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
@@ -25,7 +25,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
 
     const [formId, setFormId] = useState<null | number>(null);
     const [description, setDescription] = useState('');
-    const [strength, setStrength] = useState<number | null>(null);
+    const [strength, setStrength] = useState<null | string>(null);
     const [expRule, setExpRule] = useState<null | { amount: null | number; unit: null | 'day' | 'week' | 'month' }>(null);
 
     const toggleExpRule = useCallback(() => {
@@ -102,12 +102,13 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
                 />
             </Form.Item>
             <Form.Item label="Moc leku">
-                <InputNumber
-                    styles={{ root: { width: '100%' } }}
+                <Input
                     placeholder="Moc/wartość leku"
-                    min={0}
-                    value={strength}
-                    onChange={setStrength}
+                    value={strength ?? ''}
+                    onChange={event => {
+                        const value = event.target.value.trim();
+                        setStrength(value.length === 0 ? null : value);
+                    }}
                 />
             </Form.Item>
             <Divider
@@ -135,7 +136,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
                             style={{ minWidth: 130 }}
                             placeholder="Liczba jednostek"
                             value={expRule.amount}
-                            onChange={amount => {
+                            onChange={(amount: null | number) => {
                                 setExpRule({ ...expRule, amount });
                             }}
                         />
