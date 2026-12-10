@@ -1,4 +1,4 @@
-import { Select, Button } from 'antd';
+import { Select, Button, Form } from 'antd';
 import { useMemo } from 'react';
 
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
@@ -26,19 +26,29 @@ function SelectVariantStep({ onNewVariant, onVariantSelect }: Props) {
     );
 
     return (
-        <>
-            <Select
-                options={variantOptions}
-                placeholder="Wybierz lek"
-                showSearch={{ optionFilterProp: 'label' }}
-                onSelect={(_, { value }) => {
+        <Form
+            component={false}
+            layout="horizontal"
+            labelCol={{ flex: '120px' }}
+            wrapperCol={{ flex: 1 }}
+        >
+            <Form.Item
+                label="Lek"
+                required
+            >
+                <Select
+                    options={variantOptions}
+                    placeholder="Wybierz lek"
+                    showSearch={{ optionFilterProp: 'label' }}
+                    onSelect={(_, { value }) => {
                     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                    const variant = variants.find(v => v.id === value)!;
-                    onVariantSelect(variant);
-                }}
-            />
+                        const variant = variants.find(v => v.id === value)!;
+                        onVariantSelect(variant);
+                    }}
+                />
+            </Form.Item>
             <Button onClick={onNewVariant}>Stwórz nowy lek</Button>
-        </>
+        </Form>
     );
 }
 SelectVariantStep.displayName = 'SelectVariantStep';

@@ -12,7 +12,7 @@ function StockAmountInput({
 }: Props) {
     return (
         <>
-            <Space.Compact>
+            <Space.Compact style={{ width: '100%' }}>
                 <InputNumber
                     styles={{ root: { flex: 1 } }}
                     placeholder="Aktualna ilość leku"

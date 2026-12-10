@@ -1,7 +1,8 @@
-import { Flex, Modal } from 'antd';
+import { Flex, Form, Input, Modal } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import StockAmountInput from '../../components/stock-amount';
+import TagsSelect from '../../components/tags-select';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import { useGetMedicineStocksQuery, useUpdateMedicineStockAmountMutation } from '../../store/medicine-stock.api';
 import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
@@ -26,10 +27,16 @@ function UpdateStockModal({ stockId, onClose }: Props) {
     );
 
     const [currentAmount, setCurrentAmount] = useState(stock?.currentAmount ?? null);
+    const [tags, setTags] = useState<string[]>(stock?.tags ?? []);
+    const [notes, setNotes] = useState(stock?.notes ?? '');
 
     useEffect(() => {
         // eslint-disable-next-line @eslint-react/set-state-in-effect
         setCurrentAmount(stock?.currentAmount ?? null);
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
+        setTags(stock?.tags ?? []);
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
+        setNotes(stock?.notes ?? '');
     }, [stock]);
 
     const handleSave = useCallback(async () => {
@@ -51,23 +58,52 @@ function UpdateStockModal({ stockId, onClose }: Props) {
             onCancel={onClose}
             okButtonProps={{ disabled: !currentAmount, loading: isUpdating }}
         >
-            {stock
-                ? (
-                    <Flex
-                        gap="small"
-                        align="center"
-                    >
-                        <StockAmountInput
-                            currentAmount={currentAmount}
-                            onCurrentAmountChange={setCurrentAmount}
-                            fullAmount={stock.fullAmount}
-                            disableFullAmount
-                            suffix={form && ['ml', '%'].includes(form.unit) ? form.unit : ''}
-                            showPercentage={form?.unit === 'ml'}
-                        />
-                    </Flex>
-                )
-                : 'Wystąpił błąd'}
+            <Form
+                component={false}
+                layout="horizontal"
+                labelCol={{ flex: '120px' }}
+                wrapperCol={{ flex: 1 }}
+            >
+                <Form.Item
+                    label="Ilość leku"
+                    required
+                >
+                    {stock
+                        ? (
+                            <Flex
+                                gap="small"
+                                align="center"
+                            >
+                                <StockAmountInput
+                                    currentAmount={currentAmount}
+                                    onCurrentAmountChange={setCurrentAmount}
+                                    fullAmount={stock.fullAmount}
+                                    disableFullAmount
+                                    suffix={form && ['ml', '%'].includes(form.unit) ? form.unit : ''}
+                                    showPercentage={form?.unit === 'ml'}
+                                />
+                            </Flex>
+                        )
+                        : 'Wystąpił błąd'}
+                </Form.Item>
+
+                <Form.Item label="Tagi">
+                    <TagsSelect
+                        tags={tags}
+                        onChange={setTags}
+                    />
+                </Form.Item>
+
+                <Form.Item label="Uwagi/notatki">
+                    <Input
+                        value={notes}
+                        onChange={event => {
+                            setNotes(event.target.value);
+                        }}
+                        placeholder="Uwagi"
+                    />
+                </Form.Item>
+            </Form>
         </Modal>
     );
 }

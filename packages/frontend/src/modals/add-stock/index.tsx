@@ -43,11 +43,11 @@ function AddStockModal() {
                 // eslint-disable-next-line
                 footer={(_, { OkBtn, CancelBtn }) => []}
             >
-                <Flex
-                    vertical
-                    gap="medium"
-                >
-                    <Flex gap="small">
+                <Flex vertical>
+                    <Flex
+                        gap="small"
+                        style={{ marginBottom: 16 }}
+                    >
                         <Button
                             icon={<LeftOutlined />}
                             onClick={navigateStep.back}

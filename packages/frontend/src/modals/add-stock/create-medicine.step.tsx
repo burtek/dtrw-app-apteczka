@@ -1,4 +1,4 @@
-import { Button, Input, Checkbox, Alert } from 'antd';
+import { Button, Input, Checkbox, Alert, Form } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { Medicine } from '../../store/medicine.api';
@@ -42,22 +42,34 @@ function CreateMedicineStep({ onMedicineSelect }: Props) {
     }, [error]);
 
     return (
-        <>
-            <Input
-                placeholder="Nazwa"
-                value={name}
-                onChange={event => {
-                    setName(event.target.value);
-                }}
-            />
-            <Checkbox
-                checked={isRp}
-                onClick={() => {
-                    setIsRp(prev => !prev);
-                }}
+        <Form
+            component={false}
+            layout="horizontal"
+            labelCol={{ flex: '120px' }}
+            wrapperCol={{ flex: 1 }}
+        >
+            <Form.Item
+                label="Nazwa"
+                required
             >
-                Na receptę
-            </Checkbox>
+                <Input
+                    placeholder="Nazwa"
+                    value={name}
+                    onChange={event => {
+                        setName(event.target.value);
+                    }}
+                />
+            </Form.Item>
+            <Form.Item label="Na receptę">
+                <Checkbox
+                    checked={isRp}
+                    onClick={() => {
+                        setIsRp(prev => !prev);
+                    }}
+                >
+                    Na receptę
+                </Checkbox>
+            </Form.Item>
             {errorMessage && (
                 <Alert
                     title={errorMessage}
@@ -70,7 +82,7 @@ function CreateMedicineStep({ onMedicineSelect }: Props) {
             >
                 Stwórz lek
             </Button>
-        </>
+        </Form>
     );
 }
 CreateMedicineStep.displayName = 'CreateMedicineStep';

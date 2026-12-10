@@ -1,4 +1,4 @@
-import { Select, Button } from 'antd';
+import { Select, Button, Form } from 'antd';
 import { useMemo } from 'react';
 
 import type { Medicine } from '../../store/medicine.api';
@@ -17,19 +17,29 @@ function SelectMedicineStep({ onNewMedicine, onMedicineSelect }: Props) {
     );
 
     return (
-        <>
-            <Select
-                options={medicineOptions}
-                placeholder="Wybierz nazwę leku"
-                showSearch={{ optionFilterProp: 'label' }}
-                onSelect={(_, { value }) => {
+        <Form
+            component={false}
+            layout="horizontal"
+            labelCol={{ flex: '120px' }}
+            wrapperCol={{ flex: 1 }}
+        >
+            <Form.Item
+                label="Lek"
+                required
+            >
+                <Select
+                    options={medicineOptions}
+                    placeholder="Wybierz nazwę leku"
+                    showSearch={{ optionFilterProp: 'label' }}
+                    onSelect={(_, { value }) => {
                     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                    const medicine = medicines.find(v => v.id === value)!;
-                    onMedicineSelect(medicine);
-                }}
-            />
+                        const medicine = medicines.find(v => v.id === value)!;
+                        onMedicineSelect(medicine);
+                    }}
+                />
+            </Form.Item>
             <Button onClick={onNewMedicine}>Stwórz nowy lek</Button>
-        </>
+        </Form>
     );
 }
 SelectMedicineStep.displayName = 'SelectMedicineStep';

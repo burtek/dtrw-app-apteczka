@@ -1,8 +1,9 @@
-import { Button, Alert, Flex, DatePicker } from 'antd';
+import { Button, Alert, DatePicker, Input, Form } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import StockAmountInput from '../../components/stock-amount';
+import TagsSelect from '../../components/tags-select';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import { useAddMedicineStockMutation } from '../../store/medicine-stock.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
@@ -15,6 +16,8 @@ function StockDetailsStep({ variant, onSaved }: Props) {
     const [currentAmount, setCurrentAmount] = useState<null | number>(null);
     const [fullAmount, setFullAmount] = useState<null | number>(null);
     const [expirationDefault, setExpirationDefault] = useState<null | Dayjs>(null);
+    const [tags, setTags] = useState<string[]>([]);
+    const [notes, setNotes] = useState('');
 
     const handleCreate = useCallback(
         async () => {
@@ -27,14 +30,14 @@ function StockDetailsStep({ variant, onSaved }: Props) {
                 currentAmount,
                 expirationDefault: expirationDefault.format('YYYY-MM-DD'),
                 expirationOpened: null,
-                tags: [],
-                notes: null
+                tags,
+                notes
             });
             if (!result.error) {
                 onSaved();
             }
         },
-        [addStock, currentAmount, expirationDefault, fullAmount, onSaved, variant.id]
+        [addStock, currentAmount, expirationDefault, fullAmount, notes, onSaved, tags, variant.id]
     );
 
     const errorMessage = useMemo(() => {
@@ -86,12 +89,17 @@ function StockDetailsStep({ variant, onSaved }: Props) {
     }, [setFull]);
 
     return (
-        <>
-            <Flex
-                gap="small"
-                align="center"
+        <Form
+            component={false}
+            layout="horizontal"
+            labelCol={{ flex: '120px' }}
+            wrapperCol={{ flex: 1 }}
+        >
+            <Form.Item
+                label="Ilość leku"
+                required
+
             >
-                Ilość leku:
                 <StockAmountInput
                     currentAmount={currentAmount}
                     onCurrentAmountChange={setCurrentAmount}
@@ -101,13 +109,36 @@ function StockDetailsStep({ variant, onSaved }: Props) {
                     suffix={formHandler.suffix}
                     showPercentage={formHandler.calcPercent}
                 />
-            </Flex>
+            </Form.Item>
 
-            <DatePicker
-                placeholder="Data ważności"
-                value={expirationDefault}
-                onChange={setExpirationDefault}
-            />
+            <Form.Item
+                label="Data ważności"
+                required
+            >
+                <DatePicker
+                    placeholder="Data ważności"
+                    value={expirationDefault}
+                    onChange={setExpirationDefault}
+                    style={{ width: '100%' }}
+                />
+            </Form.Item>
+
+            <Form.Item label="Tagi">
+                <TagsSelect
+                    tags={tags}
+                    onChange={setTags}
+                />
+            </Form.Item>
+
+            <Form.Item label="Uwagi/notatki">
+                <Input
+                    value={notes}
+                    onChange={event => {
+                        setNotes(event.target.value);
+                    }}
+                    placeholder="Uwagi"
+                />
+            </Form.Item>
 
             {errorMessage && (
                 <Alert
@@ -122,7 +153,7 @@ function StockDetailsStep({ variant, onSaved }: Props) {
             >
                 Stwórz lek
             </Button>
-        </>
+        </Form>
     );
 }
 StockDetailsStep.displayName = 'StockDetailsStep';

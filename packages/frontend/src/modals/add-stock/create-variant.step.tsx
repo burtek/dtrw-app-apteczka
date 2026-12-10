@@ -1,4 +1,4 @@
-import { Button, Input, Alert, Select, Checkbox, InputNumber, Space } from 'antd';
+import { Alert, Button, Checkbox, Divider, Form, Input, InputNumber, Select, Space } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
@@ -70,38 +70,64 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
     }, [error]);
 
     return (
-        <>
-            <Input
-                placeholder="Opis"
-                value={description}
-                onChange={event => {
-                    setDescription(event.target.value);
-                }}
-            />
-            <Select
-                options={formOptions}
-                placeholder="Wybierz formę leku"
-                showSearch={{ optionFilterProp: 'label' }}
-                onSelect={(_, { value }) => {
-                    setFormId(value);
-                }}
-            />
-            <InputNumber
-                styles={{ root: { width: '100%' } }}
-                placeholder="Moc/wartość leku"
-                min={0}
-                value={strength}
-                onChange={setStrength}
-            />
-            <fieldset>
-                <legend>
-                    <Checkbox
-                        checked={expRule !== null}
-                        onClick={toggleExpRule}
-                    >
-                        Ograniczona ważność po otwarciu
-                    </Checkbox>
-                </legend>
+        <Form
+            component={false}
+            layout="horizontal"
+            labelCol={{ flex: '120px' }}
+            wrapperCol={{ flex: 1 }}
+        >
+            <Form.Item
+                label="Opis"
+                required
+            >
+                <Input
+                    placeholder="Opis"
+                    value={description}
+                    onChange={event => {
+                        setDescription(event.target.value);
+                    }}
+                />
+            </Form.Item>
+            <Form.Item
+                label="Forma leku"
+                required
+            >
+                <Select
+                    options={formOptions}
+                    placeholder="Wybierz formę leku"
+                    showSearch={{ optionFilterProp: 'label' }}
+                    onSelect={(_, { value }) => {
+                        setFormId(value);
+                    }}
+                />
+            </Form.Item>
+            <Form.Item label="Moc leku">
+                <InputNumber
+                    styles={{ root: { width: '100%' } }}
+                    placeholder="Moc/wartość leku"
+                    min={0}
+                    value={strength}
+                    onChange={setStrength}
+                />
+            </Form.Item>
+            <Divider
+                titlePlacement="start"
+                plain
+                styles={{ root: { marginBottom: 0, marginTop: 0 } }}
+            >
+                Ograniczona ważność po otwarciu
+            </Divider>
+            <Form.Item label="Ustaw">
+                <Checkbox
+                    checked={expRule !== null}
+                    onClick={toggleExpRule}
+                />
+            </Form.Item>
+            <Form.Item
+                label="Reguła"
+                required
+                hidden={!expRule}
+            >
                 {expRule && (
                     <Space.Compact style={{ width: '100%' }}>
                         <InputNumber
@@ -136,7 +162,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
                         />
                     </Space.Compact>
                 )}
-            </fieldset>
+            </Form.Item>
             {errorMessage && (
                 <Alert
                     title={errorMessage}
@@ -149,7 +175,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
             >
                 Stwórz lek
             </Button>
-        </>
+        </Form>
     );
 }
 CreateVariantStep.displayName = 'CreateVariantStep';

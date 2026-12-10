@@ -101,6 +101,35 @@ export function MainTableView() {
 
                 stock: null
             }];
+        }).sort((a, b) => {
+            let value: number;
+            // eslint-disable-next-line no-cond-assign -- intentional
+            if (value = a.name.localeCompare(b.name)) {
+                return value;
+            }
+            if (!a.stock || !b.stock) {
+                if (a.stock) {
+                    return -1;
+                }
+                if (b.stock) {
+                    return 1;
+                }
+                return a.medicineId - b.medicineId;
+            }
+            // eslint-disable-next-line no-cond-assign -- intentional
+            if (value = a.stock.formName.localeCompare(b.stock.formName)) {
+                return value;
+            }
+            if (!a.stock.stockId || !b.stock.stockId) {
+                if (a.stock.stockId) {
+                    return -1;
+                }
+                if (b.stock.stockId) {
+                    return 1;
+                }
+                return a.stock.variantId - b.stock.variantId;
+            }
+            return (a.stock.expirationOpened ?? a.stock.expirationDefault).diff(b.stock.expirationOpened ?? b.stock.expirationDefault);
         });
     }, [medicineForms, medicineStock, medicineVariants, medicines]);
 
@@ -112,6 +141,7 @@ export function MainTableView() {
             rowKey="rowId"
             size="medium"
             onRow={row => ({ className: row.stock?.stockId ? undefined : styles.noStock })}
+            pagination={false}
         />
     );
 }

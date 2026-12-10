@@ -1,4 +1,4 @@
-import { Checkbox } from 'antd';
+import { Checkbox, Flex, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
@@ -72,6 +72,26 @@ export const columns: ColumnsType<MedicineRow> = [
                 checked={!value}
             />
         )
+    },
+    {
+        title: 'Tagi',
+        dataIndex: ['stock', 'tags'],
+        render: (tags?: string[]) => (
+            <Flex gap="small">
+                {tags?.map(tag => (
+                    <Tag
+                        key={tag}
+                        variant="outlined"
+                    >
+                        {tag}
+                    </Tag>
+                ))}
+            </Flex>
+        )
+    },
+    {
+        title: 'Uwagi',
+        dataIndex: ['stock', 'notes']
     },
     {
         title: 'Inwentaryzacja',
