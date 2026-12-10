@@ -21,10 +21,10 @@ describe('Medicine Stock API', () => {
         expect(endpoints.addMedicineStock).toBeDefined();
     });
 
-    it('should have updateMedicineStockAmount mutation endpoint', () => {
+    it('should have updateMedicineStock mutation endpoint', () => {
         const { endpoints } = medicineStockApi;
 
-        expect(endpoints.updateMedicineStockAmount).toBeDefined();
+        expect(endpoints.updateMedicineStock).toBeDefined();
     });
 
     it('should have deleteMedicineStockEntry mutation endpoint', () => {
@@ -36,7 +36,7 @@ describe('Medicine Stock API', () => {
     it('should export hooks', () => {
         expect(medicineStockApi.useGetMedicineStocksQuery).toBeDefined();
         expect(medicineStockApi.useAddMedicineStockMutation).toBeDefined();
-        expect(medicineStockApi.useUpdateMedicineStockAmountMutation).toBeDefined();
+        expect(medicineStockApi.useUpdateMedicineStockMutation).toBeDefined();
         expect(medicineStockApi.useDeleteMedicineStockEntryMutation).toBeDefined();
     });
 
@@ -76,10 +76,10 @@ describe('Medicine Stock API', () => {
         expect(medicineStockApi.reducer).toBeDefined();
     });
 
-    describe('updateMedicineStockAmount mutation', () => {
+    describe('updateMedicineStock mutation', () => {
         it('should have PATCH query configuration', () => {
             const { endpoints } = medicineStockApi;
-            const updateEndpoint = endpoints.updateMedicineStockAmount;
+            const updateEndpoint = endpoints.updateMedicineStock;
 
             expect(updateEndpoint).toBeDefined();
         });

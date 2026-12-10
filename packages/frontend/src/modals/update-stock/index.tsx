@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import StockAmountInput from '../../components/stock-amount';
 import TagsSelect from '../../components/tags-select';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
-import { useGetMedicineStocksQuery, useUpdateMedicineStockAmountMutation } from '../../store/medicine-stock.api';
+import { useGetMedicineStocksQuery, useUpdateMedicineStockMutation } from '../../store/medicine-stock.api';
 import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 
 
@@ -13,7 +13,7 @@ function UpdateStockModal({ stockId, onClose }: Props) {
     const { data: medicineVariants } = useGetMedicineVariantsQuery();
     const { data: medicineForms } = useGetMedicineFormsQuery();
 
-    const [update, { isLoading: isUpdating }] = useUpdateMedicineStockAmountMutation();
+    const [update, { isLoading: isUpdating }] = useUpdateMedicineStockMutation();
 
     const { stock, form } = useMemo(
         () => {
@@ -43,12 +43,12 @@ function UpdateStockModal({ stockId, onClose }: Props) {
         if (!currentAmount) {
             return;
         }
-        const result = await update({ id: stockId, currentAmount });
+        const result = await update({ id: stockId, currentAmount, tags, notes });
 
         if (!result.error) {
             onClose();
         }
-    }, [currentAmount, onClose, stockId, update]);
+    }, [currentAmount, notes, onClose, stockId, tags, update]);
 
     return (
         <Modal

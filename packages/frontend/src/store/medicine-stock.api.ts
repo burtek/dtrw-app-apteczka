@@ -20,7 +20,7 @@ export const medicineStockApi = createApi({
             invalidatesTags: [{ id: 'LIST', type: 'MEDICINE_STOCK' }]
         }),
         // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-        updateMedicineStockAmount: build.mutation<void, Pick<MedicineStock, 'id'> & Partial<Omit<MedicineStock, 'id' | 'lastCheck'>>>({
+        updateMedicineStock: build.mutation<void, Pick<MedicineStock, 'id'> & Partial<Omit<MedicineStock, 'id' | 'lastCheck'>>>({
             query: ({ id, ...body }) => ({ url: `/medicine-stock/${id}`, method: 'PATCH', body }),
             invalidatesTags: (_response, _error, { id }) => [{ id, type: 'MEDICINE_STOCK' }]
         }),
@@ -47,6 +47,6 @@ export interface MedicineStock {
 export const {
     useGetMedicineStocksQuery,
     useAddMedicineStockMutation,
-    useUpdateMedicineStockAmountMutation,
+    useUpdateMedicineStockMutation,
     useDeleteMedicineStockEntryMutation
 } = medicineStockApi;
