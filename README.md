@@ -7,7 +7,7 @@ Monorepo for a medicine cabinet app with:
 
 ## Requirements
 
-- Node **26.14.0** (see `engines.node`)
+- Node **^26.14.0** (see `engines.node`)
 - pnpm **12.28.0** (see `packageManager`)
 
 ## Workspace layout
