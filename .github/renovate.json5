@@ -44,7 +44,7 @@
     },
     {
       "groupName": "vite and rolldown",
-      "matchPackagePatterns": ["^vite$", "^rolldown$"],
+      "matchPackageNames": ["/^vite$/","/^rolldown$/"],
       "groupSlug": "vite-rolldown"
     }
   ]
