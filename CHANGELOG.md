@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.0...v1.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **frontend:** add stock modal won't fully clear after close ([9a72bf2](https://github.com/burtek/dtrw-app-apteczka/commit/9a72bf20308dc6e80e567522915b5cf5000eb3d8))
+* **frontend:** save tags and notes on update ([bfd8075](https://github.com/burtek/dtrw-app-apteczka/commit/bfd80758071eecbc86942bdb0b92b0b319164201))
+
+
+### Continuous Integration
+
+* **renovate:** migrate config ([96fa223](https://github.com/burtek/dtrw-app-apteczka/commit/96fa223bdef73ab0c0e4a003e128525cf5c9d80d))
+
 ## [1.1.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.0.1...v1.1.0) (2026-12-10)
 
 
