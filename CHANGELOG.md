@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.2.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.1...v1.2.0) (2026-12-11)
+
+
+### Features
+
+* **frontend:** add tabs, prepare raw data management ([63ac71d](https://github.com/burtek/dtrw-app-apteczka/commit/63ac71dd86264c18041add3d9163df7984f70438))
+* migrate medicine forms (name and unit) ([4e49092](https://github.com/burtek/dtrw-app-apteczka/commit/4e49092025d84f29d635de1f425bedb5ee071849))
+* update medicine strength to text ([3cf2db4](https://github.com/burtek/dtrw-app-apteczka/commit/3cf2db426c520004e399bb63ff25759119774445))
+
+
+### Bug Fixes
+
+* **deps:** update dependency fastify to v5.12.9 ([#28](https://github.com/burtek/dtrw-app-apteczka/issues/28)) ([7efd9b3](https://github.com/burtek/dtrw-app-apteczka/commit/7efd9b3d14d74b481291d9ba287ea9703b22dba4))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @playwright/test to v1.66.0 ([#24](https://github.com/burtek/dtrw-app-apteczka/issues/24)) ([7c0c81e](https://github.com/burtek/dtrw-app-apteczka/commit/7c0c81e3d74840f2da9c4fea276e52e2abee7dea))
+* **deps:** update dependency eslint to v10.17.0 ([#30](https://github.com/burtek/dtrw-app-apteczka/issues/30)) ([9c6bc62](https://github.com/burtek/dtrw-app-apteczka/commit/9c6bc62c508f4b430b9d0dd0d4e6d32297068070))
+* **deps:** update dependency jsdom to v31.2.0 ([#26](https://github.com/burtek/dtrw-app-apteczka/issues/26)) ([b3d4e3a](https://github.com/burtek/dtrw-app-apteczka/commit/b3d4e3aaa7acbb5c693910443ac0500d3948f583))
+* **deps:** update pnpm to v12.29.0 ([#27](https://github.com/burtek/dtrw-app-apteczka/issues/27)) ([e770e2e](https://github.com/burtek/dtrw-app-apteczka/commit/e770e2e747a8d996106dcafd59f623de253c76be))
+
 ## [1.1.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.0...v1.1.1) (2026-12-10)
 
 
