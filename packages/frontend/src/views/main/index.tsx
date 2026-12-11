@@ -2,6 +2,7 @@ import { Table } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 
+import AddStockModal from '../../modals/add-stock';
 import type { MedicineForm } from '../../store/medicine-form.api';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import { useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
@@ -134,15 +135,18 @@ export function MainTableView() {
     }, [medicineForms, medicineStock, medicineVariants, medicines]);
 
     return (
-        <Table
-            dataSource={sourceData}
-            columns={columns}
-            loading={isFetchingAny}
-            rowKey="rowId"
-            size="medium"
-            onRow={row => ({ className: row.stock?.stockId ? undefined : styles.noStock })}
-            pagination={false}
-        />
+        <div className={styles.root}>
+            <Table
+                dataSource={sourceData}
+                columns={columns}
+                loading={isFetchingAny}
+                rowKey="rowId"
+                size="medium"
+                onRow={row => ({ className: row.stock?.stockId ? undefined : styles.noStock })}
+                pagination={false}
+            />
+            <AddStockModal />
+        </div>
     );
 }
 MainTableView.displayName = 'MainTableView';

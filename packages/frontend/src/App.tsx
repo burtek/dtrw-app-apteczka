@@ -1,14 +1,52 @@
-import AddStockModal from './modals/add-stock';
+import { Tabs } from 'antd';
+
+import styles from './App.module.scss';
 import { MainTableView } from './views/main';
+import Management from './views/management';
 
 
 function App() {
     return (
-        <main>
-            <MainTableView />
+        <Tabs
+            defaultActiveKey="main"
+            tabPlacement="bottom"
+            classNames={{
+                root: styles.tabsRoot,
+                header: styles.tabs,
+                item: styles.tab,
+                body: styles.tabsBody,
+                content: styles.tabsContent
+            }}
+            items={[
+                {
+                    label: 'Główny widok',
+                    key: 'main',
+                    children:
+                        <MainTableView />
 
-            <AddStockModal />
-        </main>
+                },
+                {
+                    label: 'W użyciu',
+                    key: 'main/in-use',
+                    children: 'TODO'
+                },
+                {
+                    label: 'Bliska data ważności',
+                    key: 'main/expiring',
+                    children: 'TODO'
+                },
+                {
+                    label: '',
+                    key: 'separator',
+                    disabled: true
+                },
+                {
+                    label: 'Zarządzanie',
+                    key: 'management',
+                    children: <Management />
+                }
+            ]}
+        />
     );
 }
 App.displayName = 'App';

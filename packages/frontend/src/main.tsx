@@ -7,6 +7,7 @@ import { Provider } from 'react-redux';
 import App from './App.tsx';
 import { AddStockModalProvider } from './context/addStockModal';
 import { store } from './store/store.ts';
+import './global.scss';
 
 
 dayjs.extend(duration);

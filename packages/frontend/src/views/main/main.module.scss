@@ -1,12 +1,25 @@
+.root {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+
+    :global(.ant-table-thead > tr > th) {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+}
+
 td.expired {
-    background-color: #ff6666;
+    background-color: #ff6666 !important;
 }
 td.almostExpired {
-    background-color: #ffac69;
+    background-color: #ffac69 !important;
 }
 
 td.inventoryOutdated {
-    background-color: #ff6666;
+    background-color: #ff6666 !important;
 }
 
 .noStock td {
