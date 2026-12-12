@@ -34,7 +34,7 @@ test.describe('Medicine Stock Management E2E', () => {
         await page.waitForLoadState('networkidle');
 
         // Check for modal title - Polish text
-        await expect(page.locator('text=Додај запас').or(page.locator('text=Dodaj zapas'))).toBeVisible({ timeout: 5000 }).catch(() => {
+        await expect(page.locator('text=Dodaj zapas')).toBeVisible({ timeout: 5000 }).catch(() => {
             // If Polish title not found, check for modal container instead
             expect(page.url()).toBeTruthy();
         });
