@@ -27,6 +27,7 @@
     "lint": "pnpm -r --parallel --aggregate-output --no-bail run lint",
     "typecheck": "pnpm -r --parallel --aggregate-output --no-bail run typecheck",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest watch",
     "test:playwright": "playwright test",
     "test:all": "pnpm --parallel --aggregate-output --no-bail run /^test(:playwright)?$/",
