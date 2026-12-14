@@ -226,8 +226,8 @@ importers:
         specifier: ^21.2.0
         version: 21.3.0
       '@dtrw/create-dtrw-app':
-        specifier: 1.5.0
-        version: 1.5.0
+        specifier: 1.5.1
+        version: 1.5.1
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0
@@ -448,10 +448,6 @@ packages:
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/helper-validator-identifier@7.29.7':
-    resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/parser@7.29.19':
     resolution: {integrity: sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==}
     engines: {node: '>=6.0.0'}
@@ -571,8 +567,8 @@ packages:
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
 
-  '@dtrw/create-dtrw-app@1.5.0':
-    resolution: {integrity: sha512-WztD1W0j8+AbGLRYEwgk55aMafGAVn7dQ/18x9C3gc4JdBXxgsXb6mVTdpvoCZebLzxRecREfYDVcZRWi9a4MA==}
+  '@dtrw/create-dtrw-app@1.5.1':
+    resolution: {integrity: sha512-vXuLNEaP1DfxpuD6Apw8QkXToFYGMgLkCOuG4VqInN/0j6PMQ/mdWCOSYnqKNbztLO51fGsxVRnW0EoVG5pVSA==}
     engines: {node: '>=24', pnpm: '>=8'}
     hasBin: true
 
@@ -4016,15 +4012,13 @@ snapshots:
 
   '@babel/code-frame@7.29.7':
     dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
+      '@babel/helper-validator-identifier': 7.29.17
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
   '@babel/helper-string-parser@7.29.17': {}
 
   '@babel/helper-validator-identifier@7.29.17': {}
-
-  '@babel/helper-validator-identifier@7.29.7': {}
 
   '@babel/parser@7.29.19':
     dependencies:
@@ -4176,7 +4170,7 @@ snapshots:
 
   '@conventional-changelog/template@1.4.1': {}
 
-  '@dtrw/create-dtrw-app@1.5.0':
+  '@dtrw/create-dtrw-app@1.5.1':
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       commander: 15.1.0
