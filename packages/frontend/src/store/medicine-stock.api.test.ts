@@ -1,10 +1,49 @@
-import { describe, it, expect } from 'vitest';
+import { configureStore } from '@reduxjs/toolkit';
 
 import type { MedicineStock } from './medicine-stock.api';
 import { medicineStockApi } from './medicine-stock.api';
 
 
 describe('Medicine Stock API', () => {
+    afterEach(() => {
+        vitest.unstubAllGlobals();
+    });
+
+    it('dispatches PATCH stock and sends only the supplied fields', async () => {
+        vitest.stubGlobal('Request', class {
+            body: BodyInit | null;
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.body = init.body ?? null;
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(null, { status: 200 })));
+        const store = configureStore({
+            reducer: { [medicineStockApi.reducerPath]: medicineStockApi.reducer },
+            middleware: getDefaultMiddleware => getDefaultMiddleware().concat(medicineStockApi.middleware)
+        });
+
+        await store.dispatch(medicineStockApi.endpoints.updateMedicineStock.initiate({
+            id: 10,
+            currentAmount: 8,
+            tags: ['selected']
+        })).unwrap();
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+
+        expect(request.method).toBe('PATCH');
+        expect(request.body).toBe(JSON.stringify({ currentAmount: 8, tags: ['selected'] }));
+        expect(request.url).toContain('/api/medicine-stock/10');
+    });
+
     it('should have correct reducerPath', () => {
         expect(medicineStockApi.reducerPath).toBe('medicineStockApi');
     });

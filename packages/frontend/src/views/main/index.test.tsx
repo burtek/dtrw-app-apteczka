@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { AddStockModalProvider } from '../../context/addStockModal';
 import * as medicineFormApi from '../../store/medicine-form.api';
@@ -10,50 +9,50 @@ import * as medicineApi from '../../store/medicine.api';
 import { MainTableView } from '.';
 
 
-vi.mock('../../store/medicine.api');
-vi.mock('../../store/medicine-form.api');
-vi.mock('../../store/medicine-variant.api');
-vi.mock('../../store/medicine-stock.api');
+vitest.mock('../../store/medicine.api');
+vitest.mock('../../store/medicine-form.api');
+vitest.mock('../../store/medicine-variant.api');
+vitest.mock('../../store/medicine-stock.api');
 
 describe('MainTableView', () => {
     beforeEach(() => {
-        vi.clearAllMocks();
+        vitest.clearAllMocks();
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
 
         // Mock mutation hooks
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useDeleteMedicineStockEntryMutation).mockReturnValue([
-            vi.fn(),
+        vitest.mocked(medicineStockApi.useDeleteMedicineStockEntryMutation).mockReturnValue([
+            vitest.fn(),
             { isLoading: false }
         ] as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useDeleteMedicineVariantMutation).mockReturnValue([
-            vi.fn(),
+        vitest.mocked(medicineVariantApi.useDeleteMedicineVariantMutation).mockReturnValue([
+            vitest.fn(),
             { isLoading: false }
         ] as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useDeleteMedicineMutation).mockReturnValue([
-            vi.fn(),
+        vitest.mocked(medicineApi.useDeleteMedicineMutation).mockReturnValue([
+            vitest.fn(),
             { isLoading: false }
         ] as any);
     });
@@ -109,22 +108,22 @@ describe('MainTableView', () => {
         ];
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: mockStocks,
             isFetching: false
         } as any);
@@ -141,22 +140,22 @@ describe('MainTableView', () => {
 
     it('should show loading state when fetching data', () => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: undefined,
             isFetching: true
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
@@ -180,22 +179,22 @@ describe('MainTableView', () => {
         ];
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
@@ -228,22 +227,22 @@ describe('MainTableView', () => {
         ];
 
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        vi.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
