@@ -24,6 +24,7 @@ vitest.mock('../../components/stock-amount', () => ({
     }) => (
         <div>
             <span>{suffix}</span>
+            {disableFullAmount && <span>full disabled</span>}
             {showPercentage && !!currentAmount && !!fullAmount && <span>percentage:{Math.round(100 * currentAmount / fullAmount)}</span>}
             <button
                 type="button"
@@ -75,7 +76,8 @@ describe('add stock wizard steps', () => {
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [
                 { id: 1, name: 'Tablet', unit: 'item' },
-                { id: 2, name: 'Syrup', unit: 'ml' }
+                { id: 2, name: 'Syrup', unit: 'ml' },
+                { id: 3, name: 'Cream', unit: '%' }
             ]
         } as never);
     });
@@ -318,6 +320,31 @@ describe('add stock wizard steps', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('PARSING_ERROR');
     });
 
+    it('renders native mutation errors for medicine and variant creation', () => {
+        vitest.mocked(medicineApi.useAddMedicineMutation).mockReturnValue([
+            vitest.fn(),
+            { error: new Error('Network offline'), isLoading: false }
+        ] as never);
+
+        const { rerender } = render(<CreateMedicineStep onMedicineSelect={vitest.fn()} />);
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Network offline');
+
+        vitest.mocked(medicineVariantApi.useAddVariantMutation).mockReturnValue([
+            vitest.fn(),
+            { error: new Error('Variant unavailable'), isLoading: false }
+        ] as never);
+
+        rerender(
+            <CreateVariantStep
+                medicineId={3}
+                onVariantSelect={vitest.fn()}
+            />
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Variant unavailable');
+    });
+
     it('does not add stock when current amount exceeds full amount', async () => {
         const user = userEvent.setup();
         const addStock = vitest.fn();
@@ -351,6 +378,30 @@ describe('add stock wizard steps', () => {
         await user.click(createButton);
 
         expect(addStock).not.toHaveBeenCalled();
+    });
+
+    it('uses a forced full amount for percentage variants', () => {
+        vitest.mocked(medicineStockApi.useAddMedicineStockMutation).mockReturnValue([
+            vitest.fn(),
+            { error: undefined, isLoading: false }
+        ] as never);
+
+        render(
+            <StockDetailsStep
+                variant={{
+                    id: 10,
+                    medicineId: 3,
+                    formId: 3,
+                    strength: null,
+                    description: 'Cream',
+                    expirationOpenedRule: null
+                }}
+                onSaved={vitest.fn()}
+            />
+        );
+
+        expect(screen.getByText('%')).toBeInTheDocument();
+        expect(screen.getByText('full disabled')).toBeInTheDocument();
     });
 
     it('adds stock for an ml variant and reports a save error', async () => {

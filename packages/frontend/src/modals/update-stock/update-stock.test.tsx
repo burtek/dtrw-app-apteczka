@@ -10,19 +10,25 @@ import UpdateStockModal from './index';
 
 
 vitest.mock('../../components/stock-amount', () => ({
-    default: ({ currentAmount, onCurrentAmountChange, fullAmount }: {
+    default: ({ currentAmount, onCurrentAmountChange, fullAmount, suffix, showPercentage }: {
         currentAmount: number | null;
         onCurrentAmountChange: (value: number | null) => void;
         fullAmount: number;
+        suffix?: string;
+        showPercentage?: boolean;
     }) => (
-        <input
-            aria-label="stock amount"
-            value={currentAmount ?? ''}
-            onChange={event => {
-                onCurrentAmountChange(event.target.value === '' ? null : Number(event.target.value));
-            }}
-            data-full-amount={fullAmount}
-        />
+        <div>
+            {suffix && <span>{suffix}</span>}
+            {showPercentage && <span>percentage enabled</span>}
+            <input
+                aria-label="stock amount"
+                value={currentAmount ?? ''}
+                onChange={event => {
+                    onCurrentAmountChange(event.target.value === '' ? null : Number(event.target.value));
+                }}
+                data-full-amount={fullAmount}
+            />
+        </div>
     )
 }));
 vitest.mock('../../components/tags-select', () => ({
@@ -198,5 +204,35 @@ describe('UpdateStockModal', () => {
         );
 
         expect(screen.getByText(/Wystąpił błąd/)).toBeInTheDocument();
+    });
+
+    it('keeps ml and percentage variants visible and does not close after update errors', async () => {
+        const user = userEvent.setup();
+        update.mockResolvedValue({ error: { status: 500, data: 'failed' } });
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+            data: [{ id: 20, medicineId: 1, formId: 31, strength: null, description: 'Syrup', expirationOpenedRule: null }]
+        } as never);
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+            data: [{ id: 31, name: 'Syrup', unit: 'ml' }]
+        } as never);
+        const onClose = vitest.fn();
+
+        render(
+            <UpdateStockModal
+                stockId={10}
+                onClose={onClose}
+            />
+        );
+
+        expect(screen.getByText('ml')).toBeInTheDocument();
+        expect(screen.getByText('percentage enabled')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => {
+            expect(update).toHaveBeenCalled();
+        });
+
+        expect(onClose).not.toHaveBeenCalled();
     });
 });

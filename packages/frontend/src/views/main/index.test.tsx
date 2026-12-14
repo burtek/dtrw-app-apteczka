@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import { render, screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 
 import { AddStockModalProvider } from '../../context/addStockModal';
 import * as medicineFormApi from '../../store/medicine-form.api';
@@ -6,7 +8,7 @@ import * as medicineStockApi from '../../store/medicine-stock.api';
 import * as medicineVariantApi from '../../store/medicine-variant.api';
 import * as medicineApi from '../../store/medicine.api';
 
-import { MainTableView } from '.';
+import { compareMedicineRows, MainTableView } from '.';
 
 
 vitest.mock('../../store/medicine.api');
@@ -18,39 +20,39 @@ describe('MainTableView', () => {
     beforeEach(() => {
         vitest.clearAllMocks();
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
 
         // Mock mutation hooks
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useDeleteMedicineStockEntryMutation).mockReturnValue([
             vitest.fn(),
             { isLoading: false }
         ] as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useDeleteMedicineVariantMutation).mockReturnValue([
             vitest.fn(),
             { isLoading: false }
         ] as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineApi.useDeleteMedicineMutation).mockReturnValue([
             vitest.fn(),
             { isLoading: false }
@@ -107,22 +109,22 @@ describe('MainTableView', () => {
             }
         ];
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: mockStocks,
             isFetching: false
@@ -139,22 +141,21 @@ describe('MainTableView', () => {
     });
 
     it('should show loading state when fetching data', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: undefined,
             isFetching: true
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: [],
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
@@ -178,22 +179,22 @@ describe('MainTableView', () => {
             { id: 1, name: 'Tablet', unit: 'item' }
         ];
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
@@ -226,22 +227,22 @@ describe('MainTableView', () => {
             { id: 2, name: 'Syrup', unit: 'ml' }
         ];
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: mockMedicines,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
             data: mockForms,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
             data: mockVariants,
             isFetching: false
         } as any);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
             data: [],
             isFetching: false
@@ -251,5 +252,163 @@ describe('MainTableView', () => {
 
         expect(screen.getByText('Paracetamol')).toBeInTheDocument();
         expect(screen.getByText('Ibuprofen')).toBeInTheDocument();
+    });
+
+    it('should exercise sorting across missing and stocked variants', () => {
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+            data: [
+                { id: 1, name: 'Aspirin', isOTC: true },
+                { id: 2, name: 'Aspirin', isOTC: false },
+                { id: 3, name: 'Zeta', isOTC: true }
+            ],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+            data: [
+                { id: 1, name: 'Tablet', unit: 'item' },
+                { id: 2, name: 'Syrup', unit: 'ml' }
+            ],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+            data: [
+                { id: 10, medicineId: 1, formId: 1, strength: null, description: 'Tablet', expirationOpenedRule: null },
+                { id: 11, medicineId: 1, formId: 2, strength: null, description: 'Syrup', expirationOpenedRule: null },
+                { id: 12, medicineId: 2, formId: 1, strength: null, description: 'Tablet', expirationOpenedRule: null }
+            ],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+            data: [
+                {
+                    id: 20,
+                    medicineVariantId: 10,
+                    fullAmount: 20,
+                    currentAmount: 10,
+                    expirationDefault: '2027-01-01',
+                    expirationOpened: null,
+                    tags: [],
+                    notes: null,
+                    lastCheck: '2026-12-01T10:30:00Z'
+                },
+                {
+                    id: 21,
+                    medicineVariantId: 12,
+                    fullAmount: 100,
+                    currentAmount: 50,
+                    expirationDefault: '2028-01-01',
+                    expirationOpened: null,
+                    tags: ['tag'],
+                    notes: null,
+                    lastCheck: '2026-12-01T10:30:00Z'
+                }
+            ],
+            isFetching: false
+        } as any);
+
+        renderWithProvider(<MainTableView />);
+
+        expect(screen.getAllByText('Aspirin').length).toBeGreaterThan(1);
+        expect(screen.getByText('Zeta')).toBeInTheDocument();
+    });
+
+    it('should handle missing medicines, variants or stock query data', () => {
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+            data: undefined,
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+            data: undefined,
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+            data: undefined,
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+            data: undefined,
+            isFetching: false
+        } as any);
+
+        renderWithProvider(<MainTableView />);
+
+        expect(screen.getByRole('table')).toBeInTheDocument();
+    });
+
+    it('should cover all medicine row sorting branches', () => {
+        const base = {
+            rowId: 'row',
+            medicineId: 1,
+            name: 'Aspirin',
+            isOTC: true
+        };
+        const noStock = {
+            ...base,
+            stock: null
+        };
+        const emptyVariant = {
+            ...base,
+            rowId: 'empty',
+            stock: {
+                variantId: 2,
+                stockId: null,
+                description: 'Tablet',
+                formType: 'item' as const,
+                formName: 'Tablet',
+                fullAmount: 0,
+                currentAmount: 0,
+                expirationDefault: null,
+                expirationOpenedRule: null,
+                expirationOpened: null,
+                tags: [],
+                notes: null,
+                lastCheck: null
+            }
+        };
+        const stocked = {
+            ...base,
+            rowId: 'stocked',
+            stock: {
+                variantId: 1,
+                stockId: 10,
+                description: 'Tablet',
+                formType: 'item' as const,
+                formName: 'Tablet',
+                fullAmount: 20,
+                currentAmount: 10,
+                expirationDefault: dayjs('2027-01-01'),
+                expirationOpenedRule: null,
+                expirationOpened: null,
+                tags: [],
+                notes: null,
+                lastCheck: dayjs('2026-12-01')
+            }
+        };
+
+        expect(compareMedicineRows({ ...base, name: 'A' } as never, noStock as never)).toBeLessThan(0);
+        expect(compareMedicineRows(noStock as never, stocked as never)).toBeGreaterThan(0);
+        expect(compareMedicineRows(stocked as never, noStock as never)).toBeLessThan(0);
+        expect(compareMedicineRows(noStock as never, { ...noStock, medicineId: 2 })).toBeLessThan(0);
+        expect(compareMedicineRows(
+            { ...stocked, stock: { ...stocked.stock, formName: 'Syrup' } },
+            stocked as never
+        )).toBeLessThan(0);
+        expect(compareMedicineRows(emptyVariant as never, stocked as never)).toBeGreaterThan(0);
+        expect(compareMedicineRows(stocked as never, emptyVariant as never)).toBeLessThan(0);
+        expect(compareMedicineRows(
+            emptyVariant as never,
+            { ...emptyVariant, stock: { ...emptyVariant.stock, variantId: 3 } } as never
+        )).toBeLessThan(0);
+        expect(compareMedicineRows(
+            stocked as never,
+            {
+                ...stocked,
+                stock: {
+                    ...stocked.stock,
+                    stockId: 11,
+                    expirationDefault: dayjs('2028-01-01')
+                }
+            }
+        )).toBeLessThan(0);
     });
 });
