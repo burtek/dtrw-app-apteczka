@@ -102,36 +102,7 @@ export function MainTableView() {
 
                 stock: null
             }];
-        }).sort((a, b) => {
-            let value: number;
-            // eslint-disable-next-line no-cond-assign -- intentional
-            if (value = a.name.localeCompare(b.name)) {
-                return value;
-            }
-            if (!a.stock || !b.stock) {
-                if (a.stock) {
-                    return -1;
-                }
-                if (b.stock) {
-                    return 1;
-                }
-                return a.medicineId - b.medicineId;
-            }
-            // eslint-disable-next-line no-cond-assign -- intentional
-            if (value = a.stock.formName.localeCompare(b.stock.formName)) {
-                return value;
-            }
-            if (!a.stock.stockId || !b.stock.stockId) {
-                if (a.stock.stockId) {
-                    return -1;
-                }
-                if (b.stock.stockId) {
-                    return 1;
-                }
-                return a.stock.variantId - b.stock.variantId;
-            }
-            return (a.stock.expirationOpened ?? a.stock.expirationDefault).diff(b.stock.expirationOpened ?? b.stock.expirationDefault);
-        });
+        }).sort(compareMedicineRows);
     }, [medicineForms, medicineStock, medicineVariants, medicines]);
 
     return (
@@ -150,3 +121,34 @@ export function MainTableView() {
     );
 }
 MainTableView.displayName = 'MainTableView';
+
+export function compareMedicineRows(a: MedicineRow, b: MedicineRow): number {
+    let value: number;
+    // eslint-disable-next-line no-cond-assign -- intentional
+    if (value = a.name.localeCompare(b.name)) {
+        return value;
+    }
+    if (!a.stock || !b.stock) {
+        if (a.stock) {
+            return -1;
+        }
+        if (b.stock) {
+            return 1;
+        }
+        return a.medicineId - b.medicineId;
+    }
+    // eslint-disable-next-line no-cond-assign -- intentional
+    if (value = a.stock.formName.localeCompare(b.stock.formName)) {
+        return value;
+    }
+    if (!a.stock.stockId || !b.stock.stockId) {
+        if (a.stock.stockId) {
+            return -1;
+        }
+        if (b.stock.stockId) {
+            return 1;
+        }
+        return a.stock.variantId - b.stock.variantId;
+    }
+    return (a.stock.expirationOpened ?? a.stock.expirationDefault).diff(b.stock.expirationOpened ?? b.stock.expirationDefault);
+}

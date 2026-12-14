@@ -1,10 +1,86 @@
-import { describe, it, expect } from 'vitest';
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+import { configureStore } from '@reduxjs/toolkit';
 
 import type { Medicine } from './medicine.api';
 import { medicineApi } from './medicine.api';
 
 
 describe('Medicine API', () => {
+    let store: ReturnType<typeof createStore>;
+
+    function createStore() {
+        return configureStore({
+            reducer: { [medicineApi.reducerPath]: medicineApi.reducer },
+            middleware: getDefaultMiddleware => getDefaultMiddleware().concat(medicineApi.middleware)
+        });
+    }
+
+    beforeEach(() => {
+        store = createStore();
+    });
+
+    afterEach(() => {
+        vitest.unstubAllGlobals();
+    });
+
+    it('dispatches GET medicines and stores the response', async () => {
+        vitest.stubGlobal('Request', class {
+            body: BodyInit | null;
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.body = init.body ?? null;
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(JSON.stringify([
+            { id: 1, name: 'Aspirin', isOTC: true }
+        ]), { status: 200, headers: { 'Content-Type': 'application/json' } })));
+
+        const result = await store.dispatch(medicineApi.endpoints.getMedicines.initiate()).unwrap();
+
+        expect(result).toStrictEqual([{ id: 1, name: 'Aspirin', isOTC: true }]);
+        expect((vitest.mocked(fetch).mock.calls[0][0] as { url: string }).url).toContain('/api/medicine');
+    });
+
+    it('dispatches POST medicine with the request body', async () => {
+        vitest.stubGlobal('Request', class {
+            body: BodyInit | null;
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.body = init.body ?? null;
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(JSON.stringify({
+            id: 2,
+            name: 'Ibuprofen',
+            isOTC: false
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } })));
+
+        const result = await store.dispatch(medicineApi.endpoints.addMedicine.initiate({
+            name: 'Ibuprofen',
+            isOTC: false
+        })).unwrap();
+
+        expect(result.name).toBe('Ibuprofen');
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+
+        expect(request.method).toBe('POST');
+        expect(request.body).toBe(JSON.stringify({ name: 'Ibuprofen', isOTC: false }));
+    });
+
     it('should have correct reducerPath', () => {
         expect(medicineApi.reducerPath).toBe('medicineApi');
     });

@@ -28,3 +28,16 @@ Object.defineProperty(window, 'matchMedia', {
         dispatchEvent: vitest.fn()
     })
 });
+
+/* eslint-disable @typescript-eslint/no-empty-function, @stylistic/curly-newline */
+class ResizeObserverMock {
+    disconnect(): void {}
+    observe(): void {}
+    unobserve(): void {}
+}
+/* eslint-enable @typescript-eslint/no-empty-function */
+
+Object.defineProperty(globalThis, 'ResizeObserver', {
+    writable: true,
+    value: ResizeObserverMock
+});

@@ -11,10 +11,12 @@
     "@dtrw/create-dtrw-app": "1.5.0",
     "@playwright/test": "1.66.0",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "^5.1.2",
     "husky": "^9.1.7",
     "js-yaml": "^5.4.2",
     "rimraf": "^6.1.3",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   },
   "scripts": {
@@ -27,6 +29,8 @@
     "lint": "pnpm -r --parallel --aggregate-output --no-bail run lint",
     "typecheck": "pnpm -r --parallel --aggregate-output --no-bail run typecheck",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:coverage:ci": "vitest run --coverage --config vitest.config.ci.mts",
     "test:watch": "vitest watch",
     "test:playwright": "playwright test",
     "test:all": "pnpm --parallel --aggregate-output --no-bail run /^test(:playwright)?$/",

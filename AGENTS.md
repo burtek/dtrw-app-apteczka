@@ -36,6 +36,7 @@ tests/
 - `pnpm lint` → lint all packages
 - `pnpm typecheck` → typecheck all packages
 - `pnpm test` → run Vitest workspace tests
+- `pnpm test:coverage` → run Vitest workspace tests iwht coverage collection enabled
 - `pnpm test:playwright` → run Playwright tests
 - `pnpm test:all` → run both Vitest and Playwright scripts
 - `pnpm check-all` → validate + lint/typecheck/test
@@ -190,9 +191,19 @@ Current modules:
 
 ## 9) Practical guardrails for agents
 
+### General guardrails
+
 - Prefer root scripts for cross-package checks.
 - Use package-scoped scripts (`--filter`) for targeted changes.
 - Keep backend tests SQLite-safe assumptions intact (`maxWorkers: 1`).
 - Keep API contracts synchronized between backend schemas and frontend interfaces.
 - For DB schema edits, always commit matching migration files from `packages/backend/drizzle/`.
 - Use only `pnpm`, do NOT use `npx`, `yarn` or `npm` unless instructed otherwise
+
+### Tests-related guardrails
+
+- Avoid mocking dependencies in tests unless keeping them unmocked requires huge setup (form over substance) or mocking is required for other reason (i.e. unavailable API or library explicitely not working in testing environment)
+- Avoid `fireEvent` in frontend package tests and prefer user-event.
+- `vitest` is configured in `globals` mode. Use `vitest` global rather than `vi` and do not import from `vitest`.
+- Avoid ignoring eslint rules for whole file. Fix issues that can be easily fixed big overhead, and add inline ignore comments on the per-line basis
+- When checking coverage, run `pnpm test:coverage` from repository root, without filtering for subpackages.

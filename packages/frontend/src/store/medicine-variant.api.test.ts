@@ -1,10 +1,60 @@
-import { describe, it, expect } from 'vitest';
+import { configureStore } from '@reduxjs/toolkit';
 
 import type { MedicineVariant } from './medicine-variant.api';
 import { medicineVariantApi } from './medicine-variant.api';
 
 
 describe('Medicine Variant API', () => {
+    afterEach(() => {
+        vitest.unstubAllGlobals();
+    });
+
+    it('dispatches POST variant with the request body', async () => {
+        vitest.stubGlobal('Request', class {
+            body: BodyInit | null;
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.body = init.body ?? null;
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(JSON.stringify({
+            id: 2,
+            medicineId: 1,
+            formId: 3,
+            strength: '500',
+            description: 'Variant',
+            expirationOpenedRule: null
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } })));
+        const store = configureStore({
+            reducer: { [medicineVariantApi.reducerPath]: medicineVariantApi.reducer },
+            middleware: getDefaultMiddleware => getDefaultMiddleware().concat(medicineVariantApi.middleware)
+        });
+        const body = {
+            medicineId: 1,
+            formId: 3,
+            strength: '500',
+            description: 'Variant',
+            expirationOpenedRule: null
+        };
+
+        const result = await store.dispatch(medicineVariantApi.endpoints.addVariant.initiate(body)).unwrap();
+
+        expect(result.id).toBe(2);
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+
+        expect(request.method).toBe('POST');
+        expect(request.body).toBe(JSON.stringify(body));
+    });
+
     it('should have correct reducerPath', () => {
         expect(medicineVariantApi.reducerPath).toBe('medicineVariantApi');
     });

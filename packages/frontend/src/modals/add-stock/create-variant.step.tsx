@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Divider, Form, Input, Select, Space } from 'antd';
+import { Alert, Button, Checkbox, Divider, Form, Input, InputNumber, Select, Space } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';

@@ -39,9 +39,7 @@ function AddStockModal() {
                 open={isOpen}
                 onCancel={handleCancel}
                 width={800}
-                // @ts-expect-error temp
-                // eslint-disable-next-line
-                footer={(_, { OkBtn, CancelBtn }) => []}
+                footer={() => []}
             >
                 <Flex
                     key={openCycle}

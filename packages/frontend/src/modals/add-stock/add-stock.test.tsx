@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { AddStockModalProvider, useAddStockModal } from '../../context/addStockModal';
 
@@ -9,7 +8,7 @@ import AddStockModal from './index';
 
 
 // Mock child components
-vi.mock('./select-variant.step', () => ({
+vitest.mock('./select-variant.step', () => ({
     default: () => {
         const [value, setValue] = useState('');
 
@@ -27,28 +26,28 @@ vi.mock('./select-variant.step', () => ({
         );
     }
 }));
-vi.mock('./select-medicine.step', () => ({
+vitest.mock('./select-medicine.step', () => ({
     default: () => <div>Select Medicine Step</div>
 }));
-vi.mock('./create-medicine.step', () => ({
+vitest.mock('./create-medicine.step', () => ({
     default: () => <div>Create Medicine Step</div>
 }));
-vi.mock('./create-variant.step', () => ({
+vitest.mock('./create-variant.step', () => ({
     default: () => <div>Create Variant Step</div>
 }));
-vi.mock('./stock-details.step', () => ({
+vitest.mock('./stock-details.step', () => ({
     default: () => <div>Stock Details Step</div>
 }));
-vi.mock('./wizard-state', () => ({
-    useWizardState: vi.fn(() => [
+vitest.mock('./wizard-state', () => ({
+    useWizardState: vitest.fn(() => [
         { step: 'select-variant' },
         {
-            back: vi.fn(),
-            stockDetails: vi.fn(),
-            createVariant: vi.fn(),
-            variantDetails: vi.fn(),
-            createMedicine: vi.fn(),
-            backTo: vi.fn()
+            back: vitest.fn(),
+            stockDetails: vitest.fn(),
+            createVariant: vitest.fn(),
+            variantDetails: vitest.fn(),
+            createMedicine: vitest.fn(),
+            backTo: vitest.fn()
         },
         ['select-variant', 'select-medicine', 'create-medicine', 'create-variant', 'stock-details']
     ])
@@ -79,7 +78,7 @@ describe('AddStockModal', () => {
     }
 
     beforeEach(() => {
-        vi.clearAllMocks();
+        vitest.clearAllMocks();
     });
 
     it('should render add stock button', () => {

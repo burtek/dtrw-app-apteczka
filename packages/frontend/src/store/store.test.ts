@@ -1,5 +1,3 @@
-import { describe, it, expect, vi } from 'vitest';
-
 import { medicineFormApi } from './medicine-form.api';
 import { medicineStockApi } from './medicine-stock.api';
 import { medicineVariantApi } from './medicine-variant.api';
@@ -53,7 +51,7 @@ describe('Redux Store', () => {
     });
 
     it('should be able to dispatch actions', () => {
-        const dispatchSpy = vi.spyOn(store, 'dispatch');
+        const dispatchSpy = vitest.spyOn(store, 'dispatch');
 
         store.dispatch({ type: 'TEST_ACTION' });
 
@@ -63,7 +61,7 @@ describe('Redux Store', () => {
     });
 
     it('should have subscribe functionality', () => {
-        const listener = vi.fn();
+        const listener = vitest.fn();
         const unsubscribe = store.subscribe(listener);
 
         store.dispatch({ type: 'TEST_ACTION' });
