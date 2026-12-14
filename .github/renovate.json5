@@ -43,9 +43,9 @@
       "addLabels": ["UPDATE-MAJOR"]
     },
     {
-      "groupName": "vite and rolldown",
-      "matchPackageNames": ["/^vite$/","/^rolldown$/"],
-      "groupSlug": "vite-rolldown"
+      "groupName": "building toolset",
+      "matchPackageNames": ["/^vite$/","/^rolldown$/","/^tsdown$/"],
+      "groupSlug": "vite-tsdown-rolldown"
     }
   ]
 }
