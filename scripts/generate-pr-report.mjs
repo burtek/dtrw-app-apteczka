@@ -5,7 +5,7 @@ import { loadConfigFromFile } from 'vite';
 
 
 const COVERAGE_DIR = path.resolve('coverage');
-const JUNIT_PATH = path.join(COVERAGE_DIR, 'junit.xml');
+const TEST_RESULTS_PATH = path.join(COVERAGE_DIR, 'test-results.json');
 const MARKER = '<!-- monorepo-test-coverage-report -->';
 
 const loaded = await loadConfigFromFile({ command: 'serve', mode: 'test' }, 'vitest.config.ci.mts');
@@ -34,23 +34,13 @@ function getIcon(pct, threshold) {
 }
 
 // --- 1. Parse JUnit XML ---
-function parseJUnit(/** @type {string} */ xmlPath) {
-  if (!fs.existsSync(xmlPath)) return new Map();
-  const xml = fs.readFileSync(xmlPath, 'utf8');
+function parseTestResults(/** @type {string} */ jsonPath) {
+  if (!fs.existsSync(jsonPath)) return new Map();
+  const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
   const byPkg = new Map();
 
-  // Match each <testsuite ...>...</testsuite>
-  const suiteRegex = /<testsuite\b([^>]*)>([\s\S]*?)<\/testsuite>/g;
-  let suiteMatch;
-
-  while ((suiteMatch = suiteRegex.exec(xml)) !== null) {
-    const attrs = suiteMatch[1];
-    const body = suiteMatch[2];
-    const nameMatch = attrs.match(/\bname="([^"]+)"/);
-    const fileMatch = attrs.match(/\bfile="([^"]+)"/);
-    const rawPath = fileMatch?.[1] || nameMatch?.[1] || '';
-
-    // Detect package name from "packages/<pkg>/..."
+  for (const suite of data.testResults ?? []) {
+    const rawPath = suite.name || '';
     const pkgMatch = rawPath.match(/(?:^|[\\/])packages[\\/]([^\\/]+)/);
     const pkg = pkgMatch ? pkgMatch[1] : 'root';
 
@@ -59,33 +49,25 @@ function parseJUnit(/** @type {string} */ xmlPath) {
     }
     const entry = byPkg.get(pkg);
 
-    // Match individual <testcase ...>...</testcase> or self-closing <testcase .../>
-    const caseRegex = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g;
-    let caseMatch;
-
-    while ((caseMatch = caseRegex.exec(body)) !== null) {
-      const cAttrs = caseMatch[1];
-      const cBody = caseMatch[2] || '';
-      const cName = cAttrs.match(/\bname="([^"]+)"/)?.[1] || 'unnamed test';
-      const cClass = cAttrs.match(/\bclassname="([^"]+)"/)?.[1] || '';
-
+    for (const test of suite.assertionResults ?? []) {
+      const fullTitle = [...(test.ancestorTitles ?? []), test.title].join(' > ');
       entry.total++;
-      if (/<failure\b|<error\b/.test(cBody)) {
+
+      if (test.status === 'failed') {
         entry.failed++;
-        const msg = cBody.match(/<(?:failure|error)[^>]*>([\s\S]*?)<\/(?:failure|error)>/)?.[1]?.trim() || '';
-        entry.cases.push(`- ❌ **${cClass ? `${cClass} > ` : ''}${cName}**${msg ? `\n  \`\`\`\n  ${msg.slice(0, 500)}\n  \`\`\`` : ''}`);
-      } else if (/<skipped\b/.test(cBody)) {
-        // Vitest marks todo tests with type="todo" or message="todo" on <skipped>
-        if (/type="todo"|message="todo"/i.test(cBody)) {
-          entry.todo++;
-          entry.cases.push(`- 📝 ${cClass ? `${cClass} > ` : ''}${cName} *(todo)*`);
-        } else {
-          entry.skipped++;
-          entry.cases.push(`- ⏭️ ${cClass ? `${cClass} > ` : ''}${cName} *(skipped)*`);
-        }
+        const msg = (test.failureMessages ?? []).join('\n').trim();
+        entry.cases.push(
+          `- ❌ **${fullTitle}**${msg ? `\n  \`\`\`\n  ${msg.slice(0, 500)}\n  \`\`\`` : ''}`
+        );
+      } else if (test.status === 'todo') {
+        entry.todo++;
+        entry.cases.push(`- 📝 ${fullTitle} *(todo)*`);
+      } else if (test.status === 'skipped' || test.status === 'pending') {
+        entry.skipped++;
+        entry.cases.push(`- ⏭️ ${fullTitle} *(skipped)*`);
       } else {
         entry.passed++;
-        entry.cases.push(`- ✅ ${cClass ? `${cClass} > ` : ''}${cName}`);
+        entry.cases.push(`- ✅ ${fullTitle}`);
       }
     }
   }
@@ -111,7 +93,7 @@ function parseCoverage() {
 }
 
 // --- 3. Render Markdown ---
-const testResults = parseJUnit(JUNIT_PATH);
+const testResults = parseTestResults(TEST_RESULTS_PATH);
 const coverageResults = parseCoverage();
 const allPackages = Array.from(new Set([...testResults.keys(), ...coverageResults.keys()])).sort();
 

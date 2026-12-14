@@ -8,9 +8,9 @@ export default mergeConfig(
     baseConfig,
     defineConfig({
         test: {
-            reporters: ['default', 'github-actions', 'junit'],
+            reporters: ['default', 'github-actions', 'json'],
             outputFile: {
-                junit: './coverage/junit.xml',
+                json: './coverage/test-results.json',
             },
             coverage: {
                 reporter: [
