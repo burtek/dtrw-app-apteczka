@@ -31,3 +31,5 @@ skills:
     - .agents/skills
     - .claude/skills
     - .github/skill
+publicHoistPattern:
+  - "@vitest/istanbul-lib-*"
