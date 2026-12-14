@@ -1,8 +1,10 @@
 import { Button, Input, Checkbox, Alert, Form } from 'antd';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { Medicine } from '../../store/medicine.api';
 import { useAddMedicineMutation } from '../../store/medicine.api';
+
+import { useErrorMessage } from './use-error-message';
 
 
 function CreateMedicineStep({ onMedicineSelect }: Props) {
@@ -24,22 +26,7 @@ function CreateMedicineStep({ onMedicineSelect }: Props) {
         [createMedicine, isRp, name, onMedicineSelect]
     );
 
-    const errorMessage = useMemo(() => {
-        if (!error) {
-            return null;
-        }
-        if ('status' in error) {
-            if (typeof error.status === 'number') {
-                return `${error.status}: ${JSON.stringify(error.data)}`;
-            }
-            if (typeof error.status === 'string') {
-                return `${error.status}: ${JSON.stringify(error)}`;
-            }
-        } else {
-            return [error.name, error.message].filter(Boolean).join(': ');
-        }
-        return null;
-    }, [error]);
+    const errorMessage = useErrorMessage(error);
 
     return (
         <Form

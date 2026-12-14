@@ -5,6 +5,8 @@ import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
 import { useAddVariantMutation } from '../../store/medicine-variant.api';
 
+import { useErrorMessage } from './use-error-message';
+
 
 const pl = new Intl.PluralRules('pl-PL');
 const formatPlural = (one: string, few: string, many: string, count: number) =>
@@ -52,22 +54,7 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
         [createVariant, description, expRule, formId, medicineId, onVariantSelect, strength]
     );
 
-    const errorMessage = useMemo(() => {
-        if (!error) {
-            return null;
-        }
-        if ('status' in error) {
-            if (typeof error.status === 'number') {
-                return `${error.status}: ${JSON.stringify(error.data)}`;
-            }
-            if (typeof error.status === 'string') {
-                return `${error.status}: ${JSON.stringify(error)}`;
-            }
-        } else {
-            return [error.name, error.message].filter(Boolean).join(': ');
-        }
-        return null;
-    }, [error]);
+    const errorMessage = useErrorMessage(error);
 
     return (
         <Form
