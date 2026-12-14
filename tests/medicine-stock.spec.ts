@@ -9,14 +9,16 @@ test.describe('Medicine Stock Management E2E', () => {
     });
 
     test('should display the main table with column headers', async ({ page }) => {
+        const table = page.getByRole('table');
+
         // Check for table headers
-        await expect(page.locator('text=Nazwa')).toBeVisible();
-        await expect(page.locator('text=Forma')).toBeVisible();
-        await expect(page.locator('text=Opis')).toBeVisible();
-        await expect(page.locator('text=Zużycie')).toBeVisible();
-        await expect(page.locator('text=Data ważności')).toBeVisible();
-        await expect(page.locator('text=Na receptę')).toBeVisible();
-        await expect(page.locator('text=Inwentaryzacja')).toBeVisible();
+        await expect(table.getByText('Nazwa')).toBeVisible();
+        await expect(table.getByText('Forma')).toBeVisible();
+        await expect(table.getByText('Opis')).toBeVisible();
+        await expect(table.getByText('Zużycie')).toBeVisible();
+        await expect(table.getByText('Data ważności')).toBeVisible();
+        await expect(table.getByText('Na receptę')).toBeVisible();
+        await expect(table.getByText('Inwentaryzacja')).toBeVisible();
     });
 
     test('should render add stock floating button', async ({ page }) => {
