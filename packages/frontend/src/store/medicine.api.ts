@@ -1,4 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { keyBy } from 'es-toolkit';
+import { createSelector } from 'reselect';
+
+import { getOr } from './general-selectors';
 
 
 export const medicineApi = createApi({
@@ -43,3 +47,6 @@ export const {
     useUpdateMedicineMutation,
     useDeleteMedicineMutation
 } = medicineApi;
+
+export const selectMedicines = createSelector(({ data }: { data?: Medicine[] }) => data, getOr([]));
+export const selectMedicineById = createSelector(selectMedicines, data => keyBy(data, d => d.id));

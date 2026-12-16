@@ -2,14 +2,12 @@ import type { TreeDataNode, TreeProps } from 'antd';
 import { Col, Row, Tree } from 'antd';
 import dayjs from 'dayjs';
 import { useCallback, useMemo, useState } from 'react';
+import { createStructuredSelector } from 'reselect';
 
-import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
-import type { MedicineStock } from '../../store/medicine-stock.api';
-import { useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
-import type { MedicineVariant } from '../../store/medicine-variant.api';
-import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
-import type { Medicine } from '../../store/medicine.api';
-import { useGetMedicinesQuery } from '../../store/medicine.api';
+import { selectFormsById, useGetMedicineFormsQuery } from '../../store/medicine-form.api';
+import { selectGroupMedicineStockByVariant, selectMedicineStockById, useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
+import { selectGroupMedicineVariantByMedicine, selectMedicineVariantById, useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
+import { selectMedicineById, selectMedicines, useGetMedicinesQuery } from '../../store/medicine.api';
 
 import ManagementEditMedicine from './edit.medicine';
 import ManagementEditMedicineStock from './edit.medicine-stock';
@@ -19,45 +17,53 @@ import styles from './management.module.scss';
 
 type Selected =
     | null
-    | { type: 'medicine'; medicine: Medicine }
-    | { type: 'variant'; variant: MedicineVariant }
-    | { type: 'stock'; stock: MedicineStock };
+    | { type: 'medicine'; id: number }
+    | { type: 'variant'; id: number }
+    | { type: 'stock'; id: number };
 interface TreeDataNodeWithData extends TreeDataNode {
     data: NonNullable<Selected>;
 }
 
+const selectMedicinesFromResult = createStructuredSelector({
+    medicines: selectMedicines,
+    medicinesById: selectMedicineById
+});
+const selectVariantsFromResult = createStructuredSelector({
+    variants: selectMedicineVariantById,
+    variantsByMedicine: selectGroupMedicineVariantByMedicine
+});
+const selectStockFromResult = createStructuredSelector({
+    stock: selectMedicineStockById,
+    stockByVariant: selectGroupMedicineStockByVariant
+});
+const selectMesicineFromResult = createStructuredSelector({ forms: selectFormsById });
+
 function Management() {
     const [iKnowWhatImDoing, setIKnowWhatImDoing] = useState(false);
 
-    const { data: medicines } = useGetMedicinesQuery();
-    const { data: variantsByMedicine } = useGetMedicineVariantsQuery(undefined, {
-        selectFromResult: ({ data }) => ({ data: Object.groupBy(data ?? [], variant => variant.medicineId) })
-    });
-    const { data: stockByVariant } = useGetMedicineStocksQuery(undefined, {
-        selectFromResult: ({ data }) => ({ data: Object.groupBy(data ?? [], stock => stock.medicineVariantId) })
-    });
-    const { data: forms } = useGetMedicineFormsQuery(undefined, {
-        selectFromResult: ({ data }) => ({ data: Object.fromEntries(data?.map(d => [d.id, d] as const) ?? []) })
-    });
+    const { medicines, medicinesById } = useGetMedicinesQuery(undefined, { selectFromResult: selectMedicinesFromResult });
+    const { variants, variantsByMedicine } = useGetMedicineVariantsQuery(undefined, { selectFromResult: selectVariantsFromResult });
+    const { stock, stockByVariant } = useGetMedicineStocksQuery(undefined, { selectFromResult: selectStockFromResult });
+    const { forms } = useGetMedicineFormsQuery(undefined, { selectFromResult: selectMesicineFromResult });
 
     const [selected, setSelected] = useState<Selected>(null);
 
     const treeData = useMemo(
-        () => medicines?.map<TreeDataNodeWithData>(medicine => ({
+        () => medicines.map<TreeDataNodeWithData>(medicine => ({
             key: `med-${medicine.id}`,
             title: medicine.name,
-            data: { type: 'medicine', medicine },
+            data: { type: 'medicine', id: medicine.id },
             children: variantsByMedicine[medicine.id]?.map<TreeDataNodeWithData>(variant => ({
                 key: `var-${variant.id}`,
                 title: forms[variant.formId].name + (variant.strength ? ` (${variant.strength})` : ''),
-                data: { type: 'variant', variant },
-                children: stockByVariant[variant.id]?.map<TreeDataNodeWithData>(stock => ({
-                    key: `stock-${stock.id}`,
-                    title: `Op. ważne do ${dayjs(stock.expirationOpened ?? stock.expirationDefault).format('DD/MM/YYYY')}`,
-                    data: { type: 'stock', stock }
+                data: { type: 'variant', id: variant.id },
+                children: stockByVariant[variant.id]?.map<TreeDataNodeWithData>(stockItem => ({
+                    key: `stock-${stockItem.id}`,
+                    title: `Op. ważne do ${dayjs(stockItem.expirationOpened ?? stockItem.expirationDefault).format('DD/MM/YYYY')}`,
+                    data: { type: 'stock', id: stockItem.id }
                 }))
             }))
-        })) ?? [],
+        })),
         [forms, medicines, stockByVariant, variantsByMedicine]
     );
 
@@ -106,9 +112,9 @@ function Management() {
                 className={styles.column}
             >
                 <div className={`${styles.scrollArea} ${styles.managementForm}`}>
-                    {selected?.type === 'medicine' && <ManagementEditMedicine medicine={selected.medicine} />}
-                    {selected?.type === 'variant' && <ManagementEditMedicineVariant variant={selected.variant} />}
-                    {selected?.type === 'stock' && <ManagementEditMedicineStock stock={selected.stock} />}
+                    {selected?.type === 'medicine' && <ManagementEditMedicine medicine={medicinesById[selected.id]} />}
+                    {selected?.type === 'variant' && <ManagementEditMedicineVariant variant={variants[selected.id]} />}
+                    {selected?.type === 'stock' && <ManagementEditMedicineStock stock={stock[selected.id]} />}
                 </div>
             </Col>
         </Row>

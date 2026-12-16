@@ -1,4 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createSelector } from '@reduxjs/toolkit/react';
+import { keyBy } from 'es-toolkit';
+
+import { getOr } from './general-selectors';
 
 
 export const medicineFormApi = createApi({
@@ -21,3 +25,9 @@ export interface MedicineForm {
 }
 
 export const { useGetMedicineFormsQuery } = medicineFormApi;
+
+export const selectForms = createSelector(({ data }: { data?: MedicineForm[] }) => data, getOr([]));
+export const selectFormsById = createSelector(selectForms, data => keyBy(data, d => d.id));
+export const selectFormsByName = createSelector(selectForms, data => keyBy(data, d => d.name));
+
+export const selectFormOptions = createSelector(selectForms, data => data.map(form => ({ value: form.id, label: form.name })));

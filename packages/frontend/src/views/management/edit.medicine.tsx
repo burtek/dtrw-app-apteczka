@@ -1,35 +1,22 @@
 import { Button, Checkbox, Form, Input } from 'antd';
-import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
 
 import type { Medicine } from '../../store/medicine.api';
 import { useUpdateMedicineMutation } from '../../store/medicine.api';
-import { getErrorMessage } from '../../utils/use-error-message';
+
+import { useAutoresetDraft, useUpdateCallback } from './use-autoreset-draft';
+import { useUpdateHandler } from './use-update-handler';
 
 
 function ManagementEditMedicine(props: Props) {
-    const [draft, setDraft] = useState(props.medicine);
-
+    const { draft, updateDraft } = useAutoresetDraft(props.medicine);
     const [update, { isLoading: isUpdating }] = useUpdateMedicineMutation();
 
     const isValid = !!draft.name;
 
-    useEffect(
-        () => {
-            // eslint-disable-next-line @eslint-react/set-state-in-effect
-            setDraft(props.medicine);
-        },
-        [props.medicine]
-    );
+    const handleUpdate = useUpdateHandler(draft, update, `Lek ${draft.name} został zaktualizowany!`);
 
-    const handleUpdate = useCallback(async () => {
-        const result = await update(draft);
-        if (result.error) {
-            toast.error(`Błąd: ${getErrorMessage(result.error)}`);
-        } else {
-            toast.success(`Lek ${draft.name} został zaktualizowany!`);
-        }
-    }, [draft, update]);
+    const updateName = useUpdateCallback(updateDraft, 'name', b => b.toString);
+    const updateIsOTC = useUpdateCallback(updateDraft, 'isOTC', b => b.toUnChecked);
 
     return (
         <Form
@@ -37,6 +24,7 @@ function ManagementEditMedicine(props: Props) {
             layout="horizontal"
             labelCol={{ flex: '120px' }}
             wrapperCol={{ flex: '400px' }}
+            disabled={isUpdating}
         >
             <Form.Item
                 label="Nazwa"
@@ -45,19 +33,13 @@ function ManagementEditMedicine(props: Props) {
                 <Input
                     placeholder="Nazwa"
                     value={draft.name}
-                    onChange={event => {
-                        const name = event.target.value;
-                        setDraft(old => ({ ...old, name }));
-                    }}
+                    onChange={updateName}
                 />
             </Form.Item>
             <Form.Item label="Na receptę">
                 <Checkbox
                     checked={!draft.isOTC}
-                    onChange={event => {
-                        const isOTC = !event.target.checked;
-                        setDraft(old => ({ ...old, isOTC }));
-                    }}
+                    onChange={updateIsOTC}
                 >
                     Na receptę
                 </Checkbox>
