@@ -11,6 +11,9 @@ import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import type { Medicine } from '../../store/medicine.api';
 import { useGetMedicinesQuery } from '../../store/medicine.api';
 
+import ManagementEditMedicine from './edit.medicine';
+import ManagementEditMedicineStock from './edit.medicine-stock';
+import ManagementEditMedicineVariant from './edit.medicine-variant';
 import styles from './management.module.scss';
 
 
@@ -102,10 +105,10 @@ function Management() {
                 span={16}
                 className={styles.column}
             >
-                <div className={styles.scrollArea}>
-                    {selected?.type === 'medicine' && 'medicine editor'}
-                    {selected?.type === 'variant' && 'variant editor'}
-                    {selected?.type === 'stock' && 'stock editor'}
+                <div className={`${styles.scrollArea} ${styles.managementForm}`}>
+                    {selected?.type === 'medicine' && <ManagementEditMedicine medicine={selected.medicine} />}
+                    {selected?.type === 'variant' && <ManagementEditMedicineVariant variant={selected.variant} />}
+                    {selected?.type === 'stock' && <ManagementEditMedicineStock stock={selected.stock} />}
                 </div>
             </Col>
         </Row>

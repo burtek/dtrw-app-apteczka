@@ -3,8 +3,7 @@ import { useCallback, useState } from 'react';
 
 import type { Medicine } from '../../store/medicine.api';
 import { useAddMedicineMutation } from '../../store/medicine.api';
-
-import { useErrorMessage } from './use-error-message';
+import { useErrorMessage } from '../../utils/use-error-message';
 
 
 function CreateMedicineStep({ onMedicineSelect }: Props) {

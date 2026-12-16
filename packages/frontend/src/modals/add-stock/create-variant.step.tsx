@@ -4,8 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
 import { useAddVariantMutation } from '../../store/medicine-variant.api';
-
-import { useErrorMessage } from './use-error-message';
+import { useErrorMessage } from '../../utils/use-error-message';
 
 
 const pl = new Intl.PluralRules('pl-PL');
