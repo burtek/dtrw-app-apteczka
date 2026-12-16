@@ -9,6 +9,71 @@ describe('Medicine Variant API', () => {
         vitest.unstubAllGlobals();
     });
 
+    it('dispatches GET variants and stores the response', async () => {
+        vitest.stubGlobal('Request', class {
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+            }
+        });
+        const responseData = [{
+            id: 1,
+            medicineId: 2,
+            formId: 3,
+            strength: '500 mg',
+            description: 'Tablet',
+            expirationOpenedRule: null
+        }];
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(JSON.stringify(responseData), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        })));
+        const store = configureStore({
+            reducer: { [medicineVariantApi.reducerPath]: medicineVariantApi.reducer },
+            middleware: getDefaultMiddleware => getDefaultMiddleware().concat(medicineVariantApi.middleware)
+        });
+
+        const result = await store.dispatch(medicineVariantApi.endpoints.getMedicineVariants.initiate()).unwrap();
+
+        expect(result).toStrictEqual(responseData);
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+        expect(request.method).toBe('GET');
+        expect(request.url).toContain('/api/medicine-variant');
+    });
+
+    it('dispatches DELETE variant for the supplied id', async () => {
+        vitest.stubGlobal('Request', class {
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(null, { status: 204 })));
+        const store = configureStore({
+            reducer: { [medicineVariantApi.reducerPath]: medicineVariantApi.reducer },
+            middleware: getDefaultMiddleware => getDefaultMiddleware().concat(medicineVariantApi.middleware)
+        });
+
+        await store.dispatch(medicineVariantApi.endpoints.deleteMedicineVariant.initiate({ id: 9 })).unwrap();
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+        expect(request.method).toBe('DELETE');
+        expect(request.url).toContain('/api/medicine-variant/9');
+    });
+
     it('dispatches POST variant with the request body', async () => {
         vitest.stubGlobal('Request', class {
             body: BodyInit | null;

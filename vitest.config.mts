@@ -20,7 +20,10 @@ export default defineConfig({
                 functions: [85, 95],
                 branches: [85, 95]
             },
-            include: ['packages/*/src/**/*.{ts,tsx}']
+            include: ['packages/*/src/**/*.{ts,tsx}'],
+            exclude: [
+                'packages/backend/src/database/schemas/*'
+            ]
         }
     }
 });

@@ -56,6 +56,7 @@ export async function getAssetJSON<T>(asset: Asset, fn?: ((arg: unknown) => arg 
                 return json;
             case false:
                 throw AssetError.JSONValidationError(undefined);
+            /* v8 ignore next -- @preserve */
             default:
                 // this should never happen
                 throw AssetError.JSONValidationError(result);
