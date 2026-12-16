@@ -15,7 +15,7 @@ class MedicineVariantService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async createMedicineVariant({ medicineId, formId, strength, description, expirationOpenedRule }: Omit<InsertMedicineVariant, 'lastCheck'>) {
+    async createMedicineVariant({ medicineId, formId, strength, description, expirationOpenedRule }: Omit<InsertMedicineVariant, 'id'>) {
         return await this.app.database.db.insert(medicineVariants)
             .values({ medicineId, formId, strength, description, expirationOpenedRule }).returning();
     }
@@ -32,6 +32,14 @@ class MedicineVariantService {
 
     async getMedicineVariants() {
         return await this.app.database.db.query.medicineVariants.findMany();
+    }
+
+    async patchMedicineVariant(id: number, values: Omit<InsertMedicineVariant, 'id'>) {
+        return await this.app.database.db.update(medicineVariants)
+            // id reset in case `values` changes it by accident or maliciously
+            .set({ ...values, id })
+            .where(eq(medicineVariants.id, id))
+            .returning();
     }
 }
 

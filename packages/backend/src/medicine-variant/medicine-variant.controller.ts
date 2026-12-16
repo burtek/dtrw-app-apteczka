@@ -47,6 +47,26 @@ const medicineVariantController: FastifyPluginCallback = (instance, options, don
         }
     );
 
+    f.patch(
+        '/:id',
+        {
+            schema: {
+                body: insertMedicineVariantSchema.partial(),
+                params: z.object({ id: z.coerce.number().int().positive() })
+            }
+        },
+        async (req, reply) => {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+            const updates = await f.medicineVariantService.patchMedicineVariant(req.params.id, req.body as InsertMedicineVariant);
+
+            if (updates.length === 0) {
+                reply.callNotFound();
+            } else {
+                reply.code(200).send();
+            }
+        }
+    );
+
     f.delete(
         '/:id',
         {
