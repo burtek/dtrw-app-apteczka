@@ -385,22 +385,22 @@ describe('MainTableView', () => {
             }
         };
 
-        expect(compareMedicineRows({ ...base, name: 'A' } as never, noStock as never)).toBeLessThan(0);
-        expect(compareMedicineRows(noStock as never, stocked as never)).toBeGreaterThan(0);
-        expect(compareMedicineRows(stocked as never, noStock as never)).toBeLessThan(0);
-        expect(compareMedicineRows(noStock as never, { ...noStock, medicineId: 2 })).toBeLessThan(0);
+        expect(compareMedicineRows({ ...base, name: 'A' } as never, noStock)).toBeLessThan(0);
+        expect(compareMedicineRows(noStock, stocked)).toBeGreaterThan(0);
+        expect(compareMedicineRows(stocked, noStock)).toBeLessThan(0);
+        expect(compareMedicineRows(noStock, { ...noStock, medicineId: 2 })).toBeLessThan(0);
         expect(compareMedicineRows(
             { ...stocked, stock: { ...stocked.stock, formName: 'Syrup' } },
-            stocked as never
+            stocked
         )).toBeLessThan(0);
-        expect(compareMedicineRows(emptyVariant as never, stocked as never)).toBeGreaterThan(0);
-        expect(compareMedicineRows(stocked as never, emptyVariant as never)).toBeLessThan(0);
+        expect(compareMedicineRows(emptyVariant as never, stocked)).toBeGreaterThan(0);
+        expect(compareMedicineRows(stocked, emptyVariant as never)).toBeLessThan(0);
         expect(compareMedicineRows(
             emptyVariant as never,
             { ...emptyVariant, stock: { ...emptyVariant.stock, variantId: 3 } } as never
         )).toBeLessThan(0);
         expect(compareMedicineRows(
-            stocked as never,
+            stocked,
             {
                 ...stocked,
                 stock: {

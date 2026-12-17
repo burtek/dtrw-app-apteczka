@@ -194,7 +194,7 @@ import { setupApp } from '../tests/setup-app';
 
 let app;
 beforeAll(async () => {
-  app = await setupApp();
+  ({ app } = await setupApp());
 });
 
 afterAll(async () => {
@@ -365,4 +365,3 @@ pnpm playwright test --reporter=html
 - [Playwright Documentation](https://playwright.dev/)
 - [Redux Testing Patterns](https://redux.js.org/usage/writing-tests)
 - [NestJS Testing](https://docs.nestjs.com/fundamentals/testing)
-

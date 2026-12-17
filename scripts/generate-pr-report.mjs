@@ -1,106 +1,165 @@
 import fs from 'node:fs';
+import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import { loadConfigFromFile } from 'vite';
+import 'vitest/config';
 
-
-const COVERAGE_DIR = path.resolve('coverage');
-const TEST_RESULTS_PATH = path.join(COVERAGE_DIR, 'test-results.json');
-const MARKER = '<!-- monorepo-test-coverage-report -->';
-
-const loaded = await loadConfigFromFile({ command: 'serve', mode: 'test' }, 'vitest.config.ci.mts');
-const thresholds = loaded?.config?.test?.coverage?.thresholds ?? {};
 
 const CONFIG = {
-  detailedTestResults: false
+  /** @type {boolean} */
+  detailedTestResults: false,
+  /** @type {'link' | 'list'} */
+  coveragePerFileMode: 'link'
+}
+
+const PACKAGES_PATH = path.resolve('packages');
+const OUTPUT_COVERAGE_DIR = path.resolve('coverage');
+const OUTPUT_COMMENT_PATH = path.join(OUTPUT_COVERAGE_DIR, 'pr-comment.md');
+const existsOrNull = async (/** @type {string} */ filePath) =>
+    ((await stat(filePath, { throwIfNoEntry: false }))?.isFile()) ? filePath : null;
+const loadPackageCoverageConfig = async (/** @type {string} */ packagePath) => {
+  const configCandidates = ['vitest.config.ci.mts', 'vitest.config.mts', 'vite.config.mts'];
+  for (const candidate of configCandidates) {
+    const configPath = path.join(packagePath, candidate);
+    if (!(await existsOrNull(configPath))) continue;
+    try {
+      const loaded = await loadConfigFromFile({ command: 'serve', mode: 'test' }, configPath);
+      if (loaded?.config) {
+        return {
+          thresholds: loaded.config.test?.coverage?.thresholds ?? null,
+          watermarks: loaded.config.test?.coverage?.watermarks ?? null
+        };
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+};
+const RESOLVED_PACKAGES = await Promise.all(fs.readdirSync(PACKAGES_PATH, { withFileTypes: true })
+  .filter(ent => ent.isDirectory())
+  .map(async ent => {
+    const packagePath = path.join(ent.parentPath, ent.name);
+    const coverageDir = path.join(packagePath, 'coverage');
+    const [testResults, coverageFull, coverageSummary, vitestConfig] = await Promise.all([
+      existsOrNull(path.join(coverageDir, 'test-results.json')),
+      existsOrNull(path.join(coverageDir, 'coverage-final.json')),
+      existsOrNull(path.join(coverageDir, 'coverage-summary.json')),
+      loadPackageCoverageConfig(packagePath)
+    ]);
+    return { packageName: ent.name, testResults, coverageFull, coverageSummary, vitestConfig };
+  }));
+
+const MARKER = '<!-- monorepo-test-coverage-report -->';
+
+const EMPTY_TEST_RESULT = { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, cases: [] };
+const CATEGORIES = /** @type {const} */(['lines', 'statements', 'functions', 'branches']);
+/** @typedef {typeof CATEGORIES[number]} Category */
+
+/**
+ * @param {string} pkg
+ * @param {Category} category
+ */
+function getThresholdFor(pkg, category) {
+  const packageConfig = RESOLVED_PACKAGES.find(entry => entry.packageName === pkg)?.vitestConfig;
+  const threshold = packageConfig?.thresholds?.[category];
+  return typeof threshold === 'number' ? threshold : null;
 }
 
 /**
  * @param {string} pkg
- * @param {'statements' | 'functions' | 'branches' | 'lines'} category
+ * @param {Category} category
+ * @returns {[number, number] | null}
  */
-function getThresholdFor(pkg, category) {
-  // TODO: handle custom thresholds per file/package
-  return typeof thresholds[category] === 'number' ? thresholds[category] : null;
+function getWatermarksFor(pkg, category) {
+  const packageConfig = RESOLVED_PACKAGES.find(entry => entry.packageName === pkg)?.vitestConfig;
+  const watermarks = packageConfig?.watermarks?.[category];
+  if (!Array.isArray(watermarks) || watermarks.length < 2) return null;
+  const [low, high] = watermarks;
+  if (typeof low !== 'number' || typeof high !== 'number') return null;
+  return [low, high];
 }
 
 /**
  * @param {number} pct
  * @param {number|null} threshold
+ * @param {[number, number]|null} watermarks
+ * @param {boolean} testsPassed
  */
-function getIcon(pct, threshold) {
-  if (threshold === null) return '🔵';
-  return pct >= threshold ? '🟢' : '🔴';
+function getIcon(pct, threshold, watermarks, testsPassed) {
+  const hasThreshold = threshold !== null;
+  const hasWatermarks = watermarks !== null;
+
+  if (!hasThreshold && !hasWatermarks) return '🔵';
+
+  const lowerWatermark = hasWatermarks ? watermarks[0] : null;
+  const upperWatermark = hasWatermarks ? watermarks[1] : null;
+  const isBelowThreshold = hasThreshold && pct < threshold;
+  const isBelowLowerWatermark = lowerWatermark !== null && pct < lowerWatermark;
+
+  if (isBelowThreshold || isBelowLowerWatermark) return '🔴';
+
+  if (upperWatermark !== null) {
+    if (pct < upperWatermark) return '🟠';
+    // return testsPassed ? '🟢' : '🟠';
+    return '🟢';
+  }
+
+  // return testsPassed ? '🟢' : '🟠';
+  return '🟢';
 }
 
-// --- 1. Parse JUnit XML ---
-function parseTestResults(/** @type {string} */ jsonPath) {
-  if (!fs.existsSync(jsonPath)) return new Map();
+function parseTestResults(/** @type {string|null} */ jsonPath) {
+  if (!jsonPath || !fs.existsSync(jsonPath)) return EMPTY_TEST_RESULT;
   const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-  const byPkg = new Map();
+  const parsedResult = { ...EMPTY_TEST_RESULT, cases: /** @type {string[]} */([]) };
 
   for (const suite of data.testResults ?? []) {
-    const rawPath = suite.name || '';
-    const pkgMatch = rawPath.match(/(?:^|[\\/])packages[\\/]([^\\/]+)/);
-    const pkg = pkgMatch ? pkgMatch[1] : 'root';
-
-    if (!byPkg.has(pkg)) {
-      byPkg.set(pkg, { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, cases: [] });
-    }
-    const entry = byPkg.get(pkg);
-
     for (const test of suite.assertionResults ?? []) {
       const fullTitle = [...(test.ancestorTitles ?? []), test.title].join(' > ');
-      entry.total++;
+      parsedResult.total++;
 
       if (test.status === 'failed') {
-        entry.failed++;
+        parsedResult.failed++;
         const msg = (test.failureMessages ?? []).join('\n').trim();
-        entry.cases.push(
+        parsedResult.cases.push(
           `- ❌ **${fullTitle}**${msg ? `\n  \`\`\`\n  ${msg.slice(0, 500)}\n  \`\`\`` : ''}`
         );
       } else if (test.status === 'todo') {
-        entry.todo++;
-        entry.cases.push(`- 📝 ${fullTitle} *(todo)*`);
+        parsedResult.todo++;
+        parsedResult.cases.push(`- 📝 ${fullTitle} *(todo)*`);
       } else if (test.status === 'skipped' || test.status === 'pending') {
-        entry.skipped++;
-        entry.cases.push(`- ⏭️ ${fullTitle} *(skipped)*`);
+        parsedResult.skipped++;
+        parsedResult.cases.push(`- ⏭️ ${fullTitle} *(skipped)*`);
       } else {
-        entry.passed++;
-        entry.cases.push(`- ✅ ${fullTitle}`);
+        parsedResult.passed++;
+        parsedResult.cases.push(`- ✅ ${fullTitle}`);
       }
     }
   }
 
-  return byPkg;
+  return parsedResult;
 }
 
-// --- 2. Parse Per-Package Coverage Summaries ---
-function parseCoverage() {
-  if (!fs.existsSync(COVERAGE_DIR)) return new Map();
-  const files = fs.readdirSync(COVERAGE_DIR);
-  const byPkg = new Map();
-
-  for (const file of files) {
-    const match = file.match(/^coverage-summary-(.+)\.json$/);
-    if (!match) continue;
-    const pkg = match[1];
-    const data = JSON.parse(fs.readFileSync(path.join(COVERAGE_DIR, file), 'utf8'));
-    byPkg.set(pkg, data);
-  }
-
-  return byPkg;
+function parseCoverage(/** @type {string|null} */ jsonPath) {
+  if (!jsonPath || !fs.existsSync(jsonPath)) return null;
+  return JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 }
 
 // --- 3. Render Markdown ---
-const testResults = parseTestResults(TEST_RESULTS_PATH);
-const coverageResults = parseCoverage();
-const allPackages = Array.from(new Set([...testResults.keys(), ...coverageResults.keys()])).sort();
+const packageResults = RESOLVED_PACKAGES
+  .map(entry => ({
+    packageName: entry.packageName,
+    testResults: parseTestResults(entry.testResults),
+    coverageSummary: parseCoverage(entry.coverageSummary)
+  }))
+  .sort((a, b) => a.packageName.localeCompare(b.packageName));
 
 const lines = [MARKER, '## Test results summary'];
 
-for (const pkg of allPackages) {
-  const t = testResults.get(pkg) || { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, cases: [] };
+for (const pkgResult of packageResults) {
+  const t = pkgResult.testResults;
   const summaryLines = [
     `✅ Passing: ${t.passed}/${t.total}`,
     `❌ Failing: ${t.failed}`,
@@ -109,7 +168,7 @@ for (const pkg of allPackages) {
   ].map((line, i, arr) => (i < arr.length - 1 ? `${line}  ` : line));
 
   lines.push(
-    `### ${pkg}`,
+    `### ${pkgResult.packageName}`,
     ...summaryLines,
     '');
   if (CONFIG.detailedTestResults) {
@@ -126,50 +185,62 @@ for (const pkg of allPackages) {
 
 lines.push('## Coverage summary');
 
-for (const pkg of allPackages) {
-  const cov = coverageResults.get(pkg);
+for (const pkgResult of packageResults) {
+  const cov = pkgResult.coverageSummary;
   if (!cov) continue;
 
   const { total, ...fileEntries } = cov;
-  const categories = /** @type {const} */(['lines', 'statements', 'functions', 'branches']);
+  const testsPassed = pkgResult.testResults.failed === 0;
 
   lines.push(
-    `### ${pkg}`,
+    `### ${pkgResult.packageName}`,
     '| Status | Category | Covered / Total (%) |',
     '| :---: | :--- | :--- |'
   );
 
-  for (const cat of categories) {
+  for (const cat of CATEGORIES) {
     const m = total[cat];
-    const target = getThresholdFor(pkg, cat);
+    const target = getThresholdFor(pkgResult.packageName, cat);
+    const watermarks = getWatermarksFor(pkgResult.packageName, cat);
     const label = cat.charAt(0).toUpperCase() + cat.slice(1);
-    const targetText = target !== null ? ` (target: ${target}%)` : '';
-    lines.push(`| ${getIcon(m.pct, target)} | ${label} | ${m.covered}/${m.total} (${m.pct}%)${targetText} |`);
+    const extras = [];
+    if (target !== null) extras.push(`target: ${target}%`);
+    if (watermarks) extras.push(`watermarks: ${watermarks[0]}-${watermarks[1]}%`);
+    const targetText = extras.length > 0 ? ` (${extras.join(', ')})` : '';
+    lines.push(`| ${getIcon(m.pct, target, watermarks, testsPassed)} | ${label} | ${m.covered}/${m.total} (${m.pct}%)${targetText} |`);
   }
 
-  lines.push(
-    '',
-    '<details><summary>File coverage</summary>',
-    '',
-    '| File | Lines | Statements | Functions | Branches |',
-    '| :--- | :--- | :--- | :--- | :--- |'
-  );
-
-  for (const [absPath, m] of Object.entries(fileEntries)) {
-    const relPath = path.relative(process.cwd(), absPath).replace(/\\/g, '/');
-
-    const lineIcon = getIcon(m.lines.pct, getThresholdFor(pkg, 'lines'));
-    const stmtIcon = getIcon(m.statements.pct, getThresholdFor(pkg, 'statements'));
-    const fnIcon = getIcon(m.functions.pct, getThresholdFor(pkg, 'functions'));
-    const branchIcon = getIcon(m.branches.pct, getThresholdFor(pkg, 'branches'));
-
+  if (CONFIG.coveragePerFileMode === 'list') {
     lines.push(
-      `| \`${relPath}\` | ${lineIcon} ${m.lines.pct}% (${m.lines.covered}/${m.lines.total}) | ${stmtIcon} ${m.statements.pct}% | ${fnIcon} ${m.functions.pct}% | ${branchIcon} ${m.branches.pct}% |`
+      '',
+      '<details><summary>File coverage</summary>',
+      '',
+      '| File | Lines | Statements | Functions | Branches |',
+      '| :--- | :--- | :--- | :--- | :--- |'
     );
-  }
 
-  lines.push('', '</details>', '');
+    for (const [absPath, m] of Object.entries(fileEntries)) {
+      const relPath = path.relative(process.cwd(), absPath).replace(/\\/g, '/');
+
+      const lineIcon = getIcon(m.lines.pct, getThresholdFor(pkgResult.packageName, 'lines'), getWatermarksFor(pkgResult.packageName, 'lines'), testsPassed);
+      const stmtIcon = getIcon(m.statements.pct, getThresholdFor(pkgResult.packageName, 'statements'), getWatermarksFor(pkgResult.packageName, 'statements'), testsPassed);
+      const fnIcon = getIcon(m.functions.pct, getThresholdFor(pkgResult.packageName, 'functions'), getWatermarksFor(pkgResult.packageName, 'functions'), testsPassed);
+      const branchIcon = getIcon(m.branches.pct, getThresholdFor(pkgResult.packageName, 'branches'), getWatermarksFor(pkgResult.packageName, 'branches'), testsPassed);
+
+      lines.push(
+        `| \`${relPath}\` | ${lineIcon} ${m.lines.pct}% (${m.lines.covered}/${m.lines.total}) | ${stmtIcon} ${m.statements.pct}% | ${fnIcon} ${m.functions.pct}% | ${branchIcon} ${m.branches.pct}% |`
+      );
+    }
+
+    lines.push('', '</details>', '');
+  } else if (CONFIG.coveragePerFileMode === 'link' && process.env.MERGED_COVERAGE_ARTIFACT_PREVIEW_URL) {
+    lines.push(
+      '',
+      `[View coverage report online](${process.env.MERGED_COVERAGE_ARTIFACT_PREVIEW_URL})`
+    )
+  }
 }
 
 const output = lines.join('\n');
-fs.writeFileSync(path.join(COVERAGE_DIR, 'pr-comment.md'), output);
+fs.mkdirSync(OUTPUT_COVERAGE_DIR, { recursive: true });
+fs.writeFileSync(OUTPUT_COMMENT_PATH, output);

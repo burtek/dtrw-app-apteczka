@@ -81,6 +81,28 @@ describe('Medicine API', () => {
         expect(request.body).toBe(JSON.stringify({ name: 'Ibuprofen', isOTC: false }));
     });
 
+    it('dispatches DELETE medicine for the supplied id', async () => {
+        vitest.stubGlobal('Request', class {
+            method: string;
+            url: string;
+            constructor(input: string, init: RequestInit = {}) {
+                this.url = new URL(input, 'http://localhost:3000').toString();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                this.method = init.method ?? 'GET';
+            }
+        });
+        vitest.stubGlobal('fetch', vitest.fn().mockResolvedValue(new Response(null, { status: 204 })));
+
+        await store.dispatch(medicineApi.endpoints.deleteMedicine.initiate({ id: 4 })).unwrap();
+
+        const [[request]] = vitest.mocked(fetch).mock.calls;
+
+        expect.assert(typeof request === 'object');
+        expect.assert(!(request instanceof URL));
+        expect(request.method).toBe('DELETE');
+        expect(request.url).toContain('/api/medicine/4');
+    });
+
     it('should have correct reducerPath', () => {
         expect(medicineApi.reducerPath).toBe('medicineApi');
     });

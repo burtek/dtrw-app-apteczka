@@ -7,7 +7,7 @@ describe('MedicineFormService', () => {
     let app: FastifyInstance;
 
     beforeEach(async () => {
-        app = await setupApp();
+        ({ app } = await setupApp());
     });
 
     describe('getForms', () => {

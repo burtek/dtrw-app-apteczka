@@ -7,7 +7,7 @@ describe('MedicineVariantController', () => {
     let app: FastifyInstance;
 
     beforeEach(async () => {
-        app = await setupApp();
+        ({ app } = await setupApp());
     });
 
     describe('GET /medicine-variant', () => {

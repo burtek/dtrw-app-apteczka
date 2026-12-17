@@ -136,134 +136,159 @@ describe('RowActions', () => {
         return user;
     }
 
-    it('opens the update-stock modal and closes it', async () => {
-        const { container } = render(
-            <AddStockModalProvider>
-                <RowActions row={stockedRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
+    describe('UPDATE_STOCK action', () => {
+        it('opens the update-stock modal and closes it', async () => {
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={stockedRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
 
-        await user.click(await screen.findByText('Aktualizuj stan'));
+            await user.click(await screen.findByText('Aktualizuj stan'));
 
-        const modal = screen.getByLabelText('Update stock modal');
+            const modal = screen.getByLabelText('Update stock modal');
 
-        expect(within(modal).getByText('20')).toBeInTheDocument();
+            expect(within(modal).getByText('20')).toBeInTheDocument();
 
-        await user.click(within(modal).getByRole('button', { name: 'Close update' }));
+            await user.click(within(modal).getByRole('button', { name: 'Close update' }));
 
-        expect(screen.queryByLabelText('Update stock modal')).not.toBeInTheDocument();
-    });
-
-    it('confirms stock deletion', async () => {
-        const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
-        const { container } = render(
-            <AddStockModalProvider>
-                <RowActions row={stockedRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
-
-        await user.click(await screen.findByText('Usuń opakowanie'));
-
-        expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
-            title: 'Usunąć opakowanie?',
-            content: 'Aspirin, Tablet, ważne do 01/01/2027'
-        }));
-
-        const [[options]] = confirm.mock.calls;
-
-        options.onOk?.();
-
-        expect(deleteStock).toHaveBeenCalledWith({ id: 20 });
-
-        confirm.mockRestore();
-    });
-
-    it('confirms variant deletion for an empty variant', async () => {
-        const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
-        const { container } = render(
-            <AddStockModalProvider>
-                <RowActions row={emptyVariantRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
-
-        await user.click(await screen.findByText('Usuń wariant leku'));
-
-        expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
-            title: 'Usunąć wersję leku?',
-            content: 'Aspirin - Tablet'
-        }));
-
-        const [[options]] = confirm.mock.calls;
-        options.onOk?.();
-
-        expect(deleteVariant).toHaveBeenCalledWith({ id: 10 });
-
-        confirm.mockRestore();
-    });
-
-    it('confirms medicine deletion for a medicine without a variant', async () => {
-        const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
-        const { container } = render(
-            <AddStockModalProvider>
-                <RowActions row={medicineRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
-
-        await user.click(await screen.findByText('Usuń lek'));
-
-        expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
-            title: 'Usunąć lek?',
-            content: 'Aspirin'
-        }));
-
-        const [[options]] = confirm.mock.calls;
-        options.onOk?.();
-
-        expect(deleteMedicine).toHaveBeenCalledWith({ id: 1 });
-
-        confirm.mockRestore();
-    });
-
-    it('disables add-stock for a medicine without a variant', async () => {
-        const { container } = render(
-            <AddStockModalProvider>
-                <RowActions row={medicineRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
-
-        await waitFor(() => {
-            expect(screen.getByRole('menuitem', { name: 'Dodaj opakowanie' })).toHaveAttribute('aria-disabled', 'true');
+            expect(screen.queryByLabelText('Update stock modal')).not.toBeInTheDocument();
         });
 
-        await user.keyboard('{Escape}');
+        it('does nothing when force-triggered for unstocked row', async () => {
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={emptyVariantRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
+
+            await user.click(await screen.findByText('Aktualizuj stan'));
+
+            const modal = screen.queryByLabelText('Update stock modal');
+
+            expect(modal).not.toBeInTheDocument();
+        });
     });
 
-    it('opens add-stock for a variant that already has no package', async () => {
-        function AddStockProbe() {
-            const { isOpen, preSelectedVariant } = useAddStockModal();
-            // eslint-disable-next-line jest/no-conditional-in-test
-            const state = isOpen ? `open:${preSelectedVariant?.id}` : 'closed';
-
-            return (
-                <span>{state}</span>
+    describe('REMOVE_STOCK action', () => {
+        it('confirms stock deletion', async () => {
+            const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={stockedRow()} />
+                </AddStockModalProvider>
             );
-        }
+            const user = await openMenu(container);
 
-        const { container } = render(
-            <AddStockModalProvider>
-                <AddStockProbe />
-                <RowActions row={emptyVariantRow()} />
-            </AddStockModalProvider>
-        );
-        const user = await openMenu(container);
+            await user.click(await screen.findByText('Usuń opakowanie'));
 
-        await user.click(await screen.findByText('Dodaj opakowanie'));
+            expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+                title: 'Usunąć opakowanie?',
+                content: 'Aspirin, Tablet, ważne do 01/01/2027'
+            }));
 
-        expect(screen.getByText('open:10')).toBeInTheDocument();
+            const [[options]] = confirm.mock.calls;
+
+            options.onOk?.();
+
+            expect(deleteStock).toHaveBeenCalledWith({ id: 20 });
+
+            confirm.mockRestore();
+        });
+    });
+
+    describe('REMOVE_VARIANT action', () => {
+        it('confirms variant deletion for an empty variant', async () => {
+            const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={emptyVariantRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
+
+            await user.click(await screen.findByText('Usuń wariant leku'));
+
+            expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+                title: 'Usunąć wersję leku?',
+                content: 'Aspirin - Tablet'
+            }));
+
+            const [[options]] = confirm.mock.calls;
+            options.onOk?.();
+
+            expect(deleteVariant).toHaveBeenCalledWith({ id: 10 });
+
+            confirm.mockRestore();
+        });
+    });
+
+    describe('REMOVE_MEDICINE action', () => {
+        it('confirms medicine deletion for a medicine without a variant', async () => {
+            const confirm = vitest.spyOn(Modal, 'confirm').mockReturnValue({ destroy: vitest.fn(), update: vitest.fn() });
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={medicineRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
+
+            await user.click(await screen.findByText('Usuń lek'));
+
+            expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+                title: 'Usunąć lek?',
+                content: 'Aspirin'
+            }));
+
+            const [[options]] = confirm.mock.calls;
+            options.onOk?.();
+
+            expect(deleteMedicine).toHaveBeenCalledWith({ id: 1 });
+
+            confirm.mockRestore();
+        });
+    });
+
+    describe('ADD_STOCK action', () => {
+        it('disables add-stock for a medicine without a variant', async () => {
+            const { container } = render(
+                <AddStockModalProvider>
+                    <RowActions row={medicineRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
+
+            await waitFor(() => {
+                expect(screen.getByRole('menuitem', { name: 'Dodaj opakowanie' })).toHaveAttribute('aria-disabled', 'true');
+            });
+
+            await user.keyboard('{Escape}');
+        });
+
+        it('opens add-stock for a variant that already has no package', async () => {
+            function AddStockProbe() {
+                const { isOpen, preSelectedVariant } = useAddStockModal();
+                // eslint-disable-next-line jest/no-conditional-in-test
+                const state = isOpen ? `open:${preSelectedVariant?.id}` : 'closed';
+
+                return (
+                    <span>{state}</span>
+                );
+            }
+
+            const { container } = render(
+                <AddStockModalProvider>
+                    <AddStockProbe />
+                    <RowActions row={emptyVariantRow()} />
+                </AddStockModalProvider>
+            );
+            const user = await openMenu(container);
+
+            await user.click(await screen.findByText('Dodaj opakowanie'));
+
+            expect(screen.getByText('open:10')).toBeInTheDocument();
+        });
     });
 });

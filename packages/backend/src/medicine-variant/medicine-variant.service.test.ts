@@ -7,7 +7,7 @@ describe('MedicineVariantService', () => {
     let app: FastifyInstance;
 
     beforeEach(async () => {
-        app = await setupApp();
+        ({ app } = await setupApp());
     });
 
     describe('createMedicineVariant', () => {
