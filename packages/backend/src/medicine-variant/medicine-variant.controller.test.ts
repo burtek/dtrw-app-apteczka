@@ -235,6 +235,136 @@ describe('MedicineVariantController', () => {
         });
     });
 
+    describe('PATCH /medicine-variant/:id', () => {
+        it('should update an existing variant', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Patch Variant Medicine',
+                isOTC: true
+            });
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: '250 mg',
+                    description: 'Original variant',
+                    expirationOpenedRule: { amount: 14, unit: 'day' }
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const patchResponse = await app.inject({
+                method: 'PATCH',
+                url: `/medicine-variant/${created.id}`,
+                payload: {
+                    strength: '500 mg',
+                    description: 'Updated variant',
+                    expirationOpenedRule: { amount: 30, unit: 'day' }
+                }
+            });
+
+            expect(patchResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(getResponse.json()).toMatchObject({
+                id: created.id,
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: '500 mg',
+                description: 'Updated variant',
+                expirationOpenedRule: { amount: 30, unit: 'day' }
+            });
+        });
+
+        it('should allow partial updates', async () => {
+            const forms = await app.medicineFormService.getForms();
+            const medicine = await app.medicineService.createMedicine({
+                name: 'Partial Patch Variant Medicine',
+                isOTC: false
+            });
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine-variant',
+                payload: {
+                    medicineId: medicine[0].id,
+                    formId: forms[0].id,
+                    strength: '100 mg',
+                    description: 'Original description',
+                    expirationOpenedRule: { amount: 7, unit: 'day' }
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const patchResponse = await app.inject({
+                method: 'PATCH',
+                url: `/medicine-variant/${created.id}`,
+                payload: {
+                    description: 'Updated description'
+                }
+            });
+
+            expect(patchResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine-variant/${created.id}`
+            });
+
+            expect(getResponse.json()).toMatchObject({
+                id: created.id,
+                medicineId: medicine[0].id,
+                formId: forms[0].id,
+                strength: '100 mg',
+                description: 'Updated description',
+                expirationOpenedRule: { amount: 7, unit: 'day' }
+            });
+        });
+
+        it('should return 404 when patching non-existent variant', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine-variant/99999',
+                payload: {
+                    strength: '500 mg'
+                }
+            });
+
+            expect(response.statusCode).toBe(404);
+        });
+
+        it('should return 400 for invalid id parameter', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine-variant/invalid',
+                payload: {
+                    strength: '500 mg'
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for negative id', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine-variant/-1',
+                payload: {
+                    strength: '500 mg'
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+    });
+
     describe('DELETE /medicine-variant/:id', () => {
         it('should delete an existing variant', async () => {
             const forms = await app.medicineFormService.getForms();
