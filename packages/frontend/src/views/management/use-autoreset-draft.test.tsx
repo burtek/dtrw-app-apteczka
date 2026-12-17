@@ -32,7 +32,8 @@ describe('useUpdateCallback', () => {
                 id: 1,
                 text: '',
                 trimmed: '',
-                nullable: 'x',
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+                nullable: 'x' as string | null,
                 numberWithValueAsNumber: 0,
                 numberFromString: 0,
                 checked: false,
@@ -54,14 +55,13 @@ describe('useUpdateCallback', () => {
         });
     }
 
-    // broken - V8 crashes
-    it.skip('maps input values through all extractor variants', () => {
+    it('maps input values through all extractor variants', () => {
         const { result } = setup();
 
         act(() => {
             result.current.updateText({ target: { value: ' text ' } } as never);
             result.current.updateTrimmed({ target: { value: ' trimmed ' } } as never);
-            result.current.updateNullable({ target: { value: '   ' } });
+            result.current.updateNullable({ target: { value: '   ' } } as never);
             result.current.updateNumberWithValueAsNumber({ target: { valueAsNumber: 11 } } as never);
             result.current.updateNumberFromString({ target: { value: '12' } } as never);
             result.current.updateChecked({ target: { checked: true } } as never);
