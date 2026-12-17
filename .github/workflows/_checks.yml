@@ -15,10 +15,6 @@ jobs:
       - id: setup-node
         name: Setup node with pnpm
         uses: ./.github/actions/setup-pnpm
-      - id: tests
-        name: Run tests
-        run: pnpm test:coverage:ci
-        background: true
       - id: lint
         name: Run lint
         run: pnpm lint
@@ -27,18 +23,36 @@ jobs:
         name: Build
         run: pnpm build
         background: true
-      - id: wait
-        name: Wait for background jobs to finish
-        wait: [tests, lint, build]
+      - id: tests
+        name: Run tests
+        run: pnpm test:coverage:ci
+        continue-on-error: true
+
+      - id: merge-coverage
+        name: Merge coverage
+        run: pnpm test:coverage:ci:merge
+      - id: upload-merged-coverage
+        name: Upload merged coverage artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: merged-coverage
+          path: merged-coverage
+          retention-days: 30
+      - id: set-artifact-url
+        name: Set artifact URL environment variable
+        run: |
+          echo "MERGED_COVERAGE_ARTIFACT_URL=${{ steps.upload-merged-coverage.outputs.artifact-url }}" >> $GITHUB_ENV
+          echo "MERGED_COVERAGE_ARTIFACT_PREVIEW_URL=https://viewer.vitest.dev/?url=${{ steps.upload-merged-coverage.outputs.artifact-url }}" >> $GITHUB_ENV
+      - name: Link HTML report
+        run: echo "::notice title=Vitest HTML report::$MERGED_COVERAGE_ARTIFACT_PREVIEW_URL"
 
       - id: generate-report
         name: Generate PR test & coverage markdown
-        if: always() && github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request'
         run: node scripts/generate-pr-report.mjs
-
       - id: post-pr-comment
         name: Post or update PR comment
-        if: always() && github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v9
         with:
           script: |
@@ -75,6 +89,18 @@ jobs:
                 body: safeBody,
               });
             }
+      - id: return-fail-if-tests-failed
+        name: Return fail if tests failed
+        uses: actions/github-script@v9
+        with:
+          script: |
+            if ('${{ steps.tests.outcome }}' === 'failure') {
+              throw new Error('Tests failed');
+            }
+        background: true
+      - id: wait
+        name: Wait for background jobs to finish
+        wait: [return-fail-if-tests-failed, lint, build]
 
   test-playwright:
     name: Run Playwright tests

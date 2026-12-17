@@ -6,6 +6,13 @@ import { loadConfigFromFile } from 'vite';
 import 'vitest/config';
 
 
+const CONFIG = {
+  /** @type {boolean} */
+  detailedTestResults: false,
+  /** @type {'link' | 'list'} */
+  coveragePerFileMode: 'link'
+}
+
 const PACKAGES_PATH = path.resolve('packages');
 const OUTPUT_COVERAGE_DIR = path.resolve('coverage');
 const OUTPUT_COMMENT_PATH = path.join(OUTPUT_COVERAGE_DIR, 'pr-comment.md');
@@ -45,10 +52,6 @@ const RESOLVED_PACKAGES = await Promise.all(fs.readdirSync(PACKAGES_PATH, { with
   }));
 
 const MARKER = '<!-- monorepo-test-coverage-report -->';
-
-const CONFIG = {
-  detailedTestResults: false
-}
 
 const EMPTY_TEST_RESULT = { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, cases: [] };
 const CATEGORIES = /** @type {const} */(['lines', 'statements', 'functions', 'branches']);
@@ -207,28 +210,35 @@ for (const pkgResult of packageResults) {
     lines.push(`| ${getIcon(m.pct, target, watermarks, testsPassed)} | ${label} | ${m.covered}/${m.total} (${m.pct}%)${targetText} |`);
   }
 
-  lines.push(
-    '',
-    '<details><summary>File coverage</summary>',
-    '',
-    '| File | Lines | Statements | Functions | Branches |',
-    '| :--- | :--- | :--- | :--- | :--- |'
-  );
-
-  for (const [absPath, m] of Object.entries(fileEntries)) {
-    const relPath = path.relative(process.cwd(), absPath).replace(/\\/g, '/');
-
-    const lineIcon = getIcon(m.lines.pct, getThresholdFor(pkgResult.packageName, 'lines'), getWatermarksFor(pkgResult.packageName, 'lines'), testsPassed);
-    const stmtIcon = getIcon(m.statements.pct, getThresholdFor(pkgResult.packageName, 'statements'), getWatermarksFor(pkgResult.packageName, 'statements'), testsPassed);
-    const fnIcon = getIcon(m.functions.pct, getThresholdFor(pkgResult.packageName, 'functions'), getWatermarksFor(pkgResult.packageName, 'functions'), testsPassed);
-    const branchIcon = getIcon(m.branches.pct, getThresholdFor(pkgResult.packageName, 'branches'), getWatermarksFor(pkgResult.packageName, 'branches'), testsPassed);
-
+  if (CONFIG.coveragePerFileMode === 'list') {
     lines.push(
-      `| \`${relPath}\` | ${lineIcon} ${m.lines.pct}% (${m.lines.covered}/${m.lines.total}) | ${stmtIcon} ${m.statements.pct}% | ${fnIcon} ${m.functions.pct}% | ${branchIcon} ${m.branches.pct}% |`
+      '',
+      '<details><summary>File coverage</summary>',
+      '',
+      '| File | Lines | Statements | Functions | Branches |',
+      '| :--- | :--- | :--- | :--- | :--- |'
     );
-  }
 
-  lines.push('', '</details>', '');
+    for (const [absPath, m] of Object.entries(fileEntries)) {
+      const relPath = path.relative(process.cwd(), absPath).replace(/\\/g, '/');
+
+      const lineIcon = getIcon(m.lines.pct, getThresholdFor(pkgResult.packageName, 'lines'), getWatermarksFor(pkgResult.packageName, 'lines'), testsPassed);
+      const stmtIcon = getIcon(m.statements.pct, getThresholdFor(pkgResult.packageName, 'statements'), getWatermarksFor(pkgResult.packageName, 'statements'), testsPassed);
+      const fnIcon = getIcon(m.functions.pct, getThresholdFor(pkgResult.packageName, 'functions'), getWatermarksFor(pkgResult.packageName, 'functions'), testsPassed);
+      const branchIcon = getIcon(m.branches.pct, getThresholdFor(pkgResult.packageName, 'branches'), getWatermarksFor(pkgResult.packageName, 'branches'), testsPassed);
+
+      lines.push(
+        `| \`${relPath}\` | ${lineIcon} ${m.lines.pct}% (${m.lines.covered}/${m.lines.total}) | ${stmtIcon} ${m.statements.pct}% | ${fnIcon} ${m.functions.pct}% | ${branchIcon} ${m.branches.pct}% |`
+      );
+    }
+
+    lines.push('', '</details>', '');
+  } else if (CONFIG.coveragePerFileMode === 'link' && process.env.MERGED_COVERAGE_ARTIFACT_PREVIEW_URL) {
+    lines.push(
+      '',
+      `[View coverage report online](${process.env.MERGED_COVERAGE_ARTIFACT_PREVIEW_URL})`
+    )
+  }
 }
 
 const output = lines.join('\n');

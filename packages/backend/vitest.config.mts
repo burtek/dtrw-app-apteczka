@@ -15,7 +15,7 @@ export default defineConfig({
         maxWorkers: 1,
         coverage: {
             provider: 'v8',
-            reporter: ['text', 'json', 'html', 'lcov', 'json-summary'],
+            reporter: ['json', 'html', 'json-summary'],
             reportOnFailure: true,
             thresholds: {
                 lines: 85,
