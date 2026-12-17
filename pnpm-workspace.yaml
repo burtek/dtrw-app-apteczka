@@ -2,7 +2,7 @@ packages:
   - "packages/*"
 minimumReleaseAge: 0
 catalog: #only tollings, no runtime deps here
-  "@dtrw/eslint-config": ~7.2.0
+  "@dtrw/eslint-config": ~8.0.0
   "@types/node": ^26.6.1
   cross-env: "^10.1.0"
   eslint: ^10.7.0
@@ -31,5 +31,3 @@ skills:
     - .agents/skills
     - .claude/skills
     - .github/skill
-publicHoistPattern:
-  - "@vitest/istanbul-lib-*"

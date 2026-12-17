@@ -1,12 +1,21 @@
+import { resolve } from 'node:path';
+
+import { config } from 'dotenv';
 import { defineConfig } from 'vitest/config';
 
 
+config({ path: resolve(import.meta.dirname, '.env.test') });
+
+// https://vite.dev/config/
 export default defineConfig({
+    resolve: { tsconfigPaths: true },
     test: {
-        projects: ['packages/*'],
+        globals: true,
+        environment: 'node',
+        maxWorkers: 1,
         coverage: {
             provider: 'v8',
-            reporter: ['text', 'json', 'html', 'lcov'],
+            reporter: ['text', 'json', 'html', 'lcov', 'json-summary'],
             reportOnFailure: true,
             thresholds: {
                 lines: 85,
@@ -20,9 +29,10 @@ export default defineConfig({
                 functions: [85, 95],
                 branches: [85, 95]
             },
-            include: ['packages/*/src/**/*.{ts,tsx}'],
+            include: ['src/**/*.{ts,tsx}'],
             exclude: [
-                'packages/backend/src/database/schemas/*'
+                '**/*.test.{ts,tsx}',
+                'src/database/schemas/*'
             ]
         }
     }
