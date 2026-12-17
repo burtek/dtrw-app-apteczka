@@ -3,6 +3,7 @@ import duration from 'dayjs/plugin/duration';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
+import { ToastContainer } from 'react-toastify';
 
 import App from './App.tsx';
 import { AddStockModalProvider } from './context/addStockModal';
@@ -20,6 +21,7 @@ if (root) {
             <Provider store={store}>
                 <AddStockModalProvider>
                     <App />
+                    <ToastContainer />
                 </AddStockModalProvider>
             </Provider>
         </StrictMode>

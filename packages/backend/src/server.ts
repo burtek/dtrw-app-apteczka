@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { env } from './config.js';
+import { env, meta } from './config.js';
 
 
 const logLevels = {
@@ -10,6 +10,7 @@ const logLevels = {
 
 async function bootstrap() {
     const { app, shutdown } = await createApp({ logger: { level: logLevels[env.NODE_ENV] } });
+    app.log.info(`Booting dtrw-app-apteczka v.${meta.version}`);
 
     process.on('SIGINT', () => shutdown('SIGINT'));
     process.on('SIGTERM', () => shutdown('SIGTERM'));

@@ -1,4 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { keyBy } from 'es-toolkit';
+import { createSelector } from 'reselect';
+
+import { getOr } from './general-selectors';
 
 
 export const medicineApi = createApi({
@@ -19,6 +23,11 @@ export const medicineApi = createApi({
             invalidatesTags: [{ id: 'LIST', type: 'MEDICINE' }]
         }),
         // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
+        updateMedicine: build.mutation<void, Pick<Medicine, 'id'> & Partial<Omit<Medicine, 'id'>>>({
+            query: ({ id, ...body }) => ({ url: `/medicine/${id}`, method: 'PATCH', body }),
+            invalidatesTags: (_response, _error, { id }) => [{ id, type: 'MEDICINE' }]
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
         deleteMedicine: build.mutation<void, { id: number }>({
             query: ({ id }) => ({ url: `/medicine/${id}`, method: 'DELETE' }),
             invalidatesTags: (_response, _error, { id }) => [{ id, type: 'MEDICINE' }, { id: 'LIST', type: 'MEDICINE' }]
@@ -35,5 +44,9 @@ export interface Medicine {
 export const {
     useGetMedicinesQuery,
     useAddMedicineMutation,
+    useUpdateMedicineMutation,
     useDeleteMedicineMutation
 } = medicineApi;
+
+export const selectMedicines = createSelector(({ data }: { data?: Medicine[] }) => data, getOr([]));
+export const selectMedicineById = createSelector(selectMedicines, data => keyBy(data, d => d.id));

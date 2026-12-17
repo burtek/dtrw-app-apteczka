@@ -219,6 +219,113 @@ describe('MedicineController', () => {
         });
     });
 
+    describe('PATCH /medicine/:id', () => {
+        it('should update an existing medicine', async () => {
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine',
+                payload: {
+                    name: 'Original Medicine',
+                    isOTC: true
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const patchResponse = await app.inject({
+                method: 'PATCH',
+                url: `/medicine/${created.id}`,
+                payload: {
+                    name: 'Updated Medicine',
+                    isOTC: false
+                }
+            });
+
+            expect(patchResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(getResponse.json()).toMatchObject({
+                id: created.id,
+                name: 'Updated Medicine',
+                isOTC: false
+            });
+        });
+
+        it('should allow partial updates', async () => {
+            const createResponse = await app.inject({
+                method: 'POST',
+                url: '/medicine',
+                payload: {
+                    name: 'Partially Updated Medicine',
+                    isOTC: true
+                }
+            });
+
+            const created = createResponse.json<{ id: number }>();
+
+            const patchResponse = await app.inject({
+                method: 'PATCH',
+                url: `/medicine/${created.id}`,
+                payload: {
+                    name: 'Renamed Medicine'
+                }
+            });
+
+            expect(patchResponse.statusCode).toBe(200);
+
+            const getResponse = await app.inject({
+                method: 'GET',
+                url: `/medicine/${created.id}`
+            });
+
+            expect(getResponse.json()).toMatchObject({
+                id: created.id,
+                name: 'Renamed Medicine',
+                isOTC: true
+            });
+        });
+
+        it('should return 404 when patching non-existent medicine', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine/99999',
+                payload: {
+                    name: 'Missing Medicine'
+                }
+            });
+
+            expect(response.statusCode).toBe(404);
+        });
+
+        it('should return 400 for invalid id parameter', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine/invalid',
+                payload: {
+                    name: 'Invalid Medicine'
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 for negative id', async () => {
+            const response = await app.inject({
+                method: 'PATCH',
+                url: '/medicine/-1',
+                payload: {
+                    name: 'Negative Medicine'
+                }
+            });
+
+            expect(response.statusCode).toBe(400);
+        });
+    });
+
     describe('DELETE /medicine/:id', () => {
         it('should delete an existing medicine', async () => {
             const createResponse = await app.inject({

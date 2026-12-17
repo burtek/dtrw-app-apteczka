@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import 'dotenv/config';
 import { z } from 'zod/v4';
 
+import pkgJson from '../package.json' with { type: 'json' };
+
 
 const DEFAULT_PORT = 4000;
 
@@ -22,3 +24,4 @@ if (!parsedEnv.success) {
 }
 
 export const env = parsedEnv.data;
+export const meta = { name: pkgJson.name, version: pkgJson.version };

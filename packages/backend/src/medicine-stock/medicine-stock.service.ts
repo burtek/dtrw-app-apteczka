@@ -15,7 +15,7 @@ class MedicineStockService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async addStock(entry: Omit<InsertMedicineStock, 'lastCheck'>) {
+    async addStock(entry: Omit<InsertMedicineStock, 'id' | 'lastCheck'>) {
         await this.app.database.db.insert(medicineStocks)
             .values({ ...entry, lastCheck: new Date() });
     }
@@ -34,9 +34,10 @@ class MedicineStockService {
         return await this.app.database.db.query.medicineStocks.findMany();
     }
 
-    async patchMedicineStock(id: number, values: Omit<InsertMedicineStock, 'lastCheck'>) {
+    async patchMedicineStock(id: number, values: Omit<InsertMedicineStock, 'id' | 'lastCheck'>) {
         return await this.app.database.db.update(medicineStocks)
-            .set({ ...values, lastCheck: new Date() })
+            // id reset in case `values` changes it by accident or maliciously
+            .set({ ...values, id, lastCheck: new Date() })
             .where(eq(medicineStocks.id, id))
             .returning();
     }

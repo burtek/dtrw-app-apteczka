@@ -15,7 +15,7 @@ class MedicineService {
     constructor(private readonly app: FastifyInstance) {
     }
 
-    async createMedicine({ name: medicineName, isOTC }: InsertMedicine) {
+    async createMedicine({ name: medicineName, isOTC }: Omit<InsertMedicine, 'id'>) {
         return await this.app.database.db.insert(medicines).values({ name: medicineName, isOTC }).returning();
     }
 
@@ -31,6 +31,14 @@ class MedicineService {
 
     async getMedicines() {
         return await this.app.database.db.query.medicines.findMany();
+    }
+
+    async patchMedicine(id: number, values: Omit<InsertMedicine, 'id'>) {
+        return await this.app.database.db.update(medicines)
+            // id reset in case `values` changes it by accident or maliciously
+            .set({ ...values, id })
+            .where(eq(medicines.id, id))
+            .returning();
     }
 }
 
