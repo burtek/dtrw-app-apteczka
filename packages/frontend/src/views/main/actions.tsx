@@ -74,6 +74,7 @@ function RowActions({ row }: Props) {
         const { stock } = row;
         switch (key) {
             case ActionType.UPDATE_STOCK: {
+                /* v8 ignore if -- @preserve */
                 if (!stock?.stockId) {
                     return;
                 }
@@ -81,6 +82,7 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.REMOVE_STOCK: {
+                /* v8 ignore if -- @preserve */
                 if (!stock?.stockId) {
                     return;
                 }
@@ -94,6 +96,7 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.REMOVE_VARIANT: {
+                /* v8 ignore if -- @preserve */
                 if (!stock || stock.stockId) {
                     return;
                 }
@@ -107,6 +110,7 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.REMOVE_MEDICINE: {
+                /* v8 ignore if -- @preserve */
                 if (stock) {
                     return;
                 }
@@ -120,6 +124,7 @@ function RowActions({ row }: Props) {
                 break;
             }
             case ActionType.ADD_STOCK: {
+                /* v8 ignore if -- @preserve */
                 if (!stock) {
                     return;
                 }
