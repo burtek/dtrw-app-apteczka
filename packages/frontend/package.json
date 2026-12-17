@@ -37,7 +37,7 @@
     "cross-env": "catalog:",
     "eslint": "catalog:",
     "jsdom": "^31.0.0",
-    "sass-embedded": "^1.109.0",
+    "sass-embedded": "^2.0.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
