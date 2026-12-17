@@ -27,19 +27,20 @@ describe('useAutoresetDraft', () => {
 
 describe('useUpdateCallback', () => {
     function setup() {
+        const initialState = {
+            id: 1,
+            text: '',
+            trimmed: '',
+            nullable: 'x' as string | null,
+            numberWithValueAsNumber: 0,
+            numberFromString: 0,
+            checked: false,
+            unChecked: false,
+            identity: 0
+        };
+
         return renderHook(() => {
-            const state = useAutoresetDraft({
-                id: 1,
-                text: '',
-                trimmed: '',
-                // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-                nullable: 'x' as string | null,
-                numberWithValueAsNumber: 0,
-                numberFromString: 0,
-                checked: false,
-                unChecked: false,
-                identity: 0
-            });
+            const state = useAutoresetDraft(initialState);
 
             return {
                 ...state,
@@ -55,8 +56,7 @@ describe('useUpdateCallback', () => {
         });
     }
 
-    // eslint-disable-next-line jest/no-disabled-tests -- broken - JavaScript heap out of memory
-    it.skip('maps input values through all extractor variants', () => {
+    it('maps input values through all extractor variants', () => {
         const { result } = setup();
 
         act(() => {
