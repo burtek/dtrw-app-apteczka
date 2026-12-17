@@ -1,5 +1,58 @@
 # Changelog
 
+## [1.2.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.1...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* **backend:** enable raw data management as admin feature ([#42](https://github.com/burtek/dtrw-app-apteczka/issues/42)) ([065842b](https://github.com/burtek/dtrw-app-apteczka/commit/065842be478f8169a18ecc844a4d517ecc2f0ea0))
+* enable raw data management as admin feature ([#42](https://github.com/burtek/dtrw-app-apteczka/issues/42)) ([065842b](https://github.com/burtek/dtrw-app-apteczka/commit/065842be478f8169a18ecc844a4d517ecc2f0ea0))
+* **frontend:** add tabs, prepare raw data management ([63ac71d](https://github.com/burtek/dtrw-app-apteczka/commit/63ac71dd86264c18041add3d9163df7984f70438))
+* **frontend:** enable raw data management as admin feature ([#42](https://github.com/burtek/dtrw-app-apteczka/issues/42)) ([065842b](https://github.com/burtek/dtrw-app-apteczka/commit/065842be478f8169a18ecc844a4d517ecc2f0ea0))
+* migrate medicine forms (name and unit) ([4e49092](https://github.com/burtek/dtrw-app-apteczka/commit/4e49092025d84f29d635de1f425bedb5ee071849))
+* update medicine strength to text ([3cf2db4](https://github.com/burtek/dtrw-app-apteczka/commit/3cf2db426c520004e399bb63ff25759119774445))
+
+
+### Bug Fixes
+
+* **deps:** update dependency antd to v6.7.4 ([#36](https://github.com/burtek/dtrw-app-apteczka/issues/36)) ([8e71d61](https://github.com/burtek/dtrw-app-apteczka/commit/8e71d61bc4b1c29db83066bc11e09bf1cd09ce0d))
+* **deps:** update dependency fastify to v5.12.10 ([#41](https://github.com/burtek/dtrw-app-apteczka/issues/41)) ([3e1a726](https://github.com/burtek/dtrw-app-apteczka/commit/3e1a726b6ac8519c63de245d52707c7ae18c77a8))
+* **deps:** update dependency fastify to v5.12.9 ([#28](https://github.com/burtek/dtrw-app-apteczka/issues/28)) ([7efd9b3](https://github.com/burtek/dtrw-app-apteczka/commit/7efd9b3d14d74b481291d9ba287ea9703b22dba4))
+
+
+### Miscellaneous Chores
+
+* **deps:** update building toolset ([#39](https://github.com/burtek/dtrw-app-apteczka/issues/39)) ([c186c9b](https://github.com/burtek/dtrw-app-apteczka/commit/c186c9be606e0e454f92922c6a05dccd88ffb1f8))
+* **deps:** update dependency @dtrw/create-dtrw-app to v1.5.1 ([#31](https://github.com/burtek/dtrw-app-apteczka/issues/31)) ([6a5f356](https://github.com/burtek/dtrw-app-apteczka/commit/6a5f35607d9ab6946fcbb3179de1178bb2618664))
+* **deps:** update dependency @playwright/test to v1.66.0 ([#24](https://github.com/burtek/dtrw-app-apteczka/issues/24)) ([7c0c81e](https://github.com/burtek/dtrw-app-apteczka/commit/7c0c81e3d74840f2da9c4fea276e52e2abee7dea))
+* **deps:** update dependency @types/react to v19.3.4 ([#40](https://github.com/burtek/dtrw-app-apteczka/issues/40)) ([19ebb38](https://github.com/burtek/dtrw-app-apteczka/commit/19ebb3878cfbeacd7b565b27e407680f721bc95e))
+* **deps:** update dependency eslint to v10.17.0 ([#30](https://github.com/burtek/dtrw-app-apteczka/issues/30)) ([9c6bc62](https://github.com/burtek/dtrw-app-apteczka/commit/9c6bc62c508f4b430b9d0dd0d4e6d32297068070))
+* **deps:** update dependency jsdom to v31.2.0 ([#26](https://github.com/burtek/dtrw-app-apteczka/issues/26)) ([b3d4e3a](https://github.com/burtek/dtrw-app-apteczka/commit/b3d4e3aaa7acbb5c693910443ac0500d3948f583))
+* **deps:** update dependency jsdom to v31.3.0 ([#35](https://github.com/burtek/dtrw-app-apteczka/issues/35)) ([42de3bc](https://github.com/burtek/dtrw-app-apteczka/commit/42de3bc955c011f031b0c70ce431594ffd0c790d))
+* **deps:** update dependency rimraf to v6.1.5 ([#33](https://github.com/burtek/dtrw-app-apteczka/issues/33)) ([ff76867](https://github.com/burtek/dtrw-app-apteczka/commit/ff768677b1a4a7ed37d5dbfadca08b66fc71bfb0))
+* **deps:** update dependency sass-embedded to v2 ([#44](https://github.com/burtek/dtrw-app-apteczka/issues/44)) ([9dedf2f](https://github.com/burtek/dtrw-app-apteczka/commit/9dedf2fbc206c737521c8b547d2ec48059af0f12))
+* **deps:** update dependency tsx to v4.23.16 ([#34](https://github.com/burtek/dtrw-app-apteczka/issues/34)) ([f756514](https://github.com/burtek/dtrw-app-apteczka/commit/f75651422fe9b8e0de0836f4683ee68181eba897))
+* **deps:** update pnpm to v12.29.0 ([#27](https://github.com/burtek/dtrw-app-apteczka/issues/27)) ([e770e2e](https://github.com/burtek/dtrw-app-apteczka/commit/e770e2e747a8d996106dcafd59f623de253c76be))
+
+
+### Code Refactoring
+
+* **frontend:** use-error-message hook in wizard ([9858499](https://github.com/burtek/dtrw-app-apteczka/commit/9858499784c3766313edd313a8a4e470114ea994))
+
+
+### Tests
+
+* **e2e:** fix e2e tests ([#32](https://github.com/burtek/dtrw-app-apteczka/issues/32)) ([6c4efbc](https://github.com/burtek/dtrw-app-apteczka/commit/6c4efbcdc1e7d3bf4ee952e2fa913a5d280d5b41))
+* **frontend:** add test to bump coverage ([#32](https://github.com/burtek/dtrw-app-apteczka/issues/32)) ([6c4efbc](https://github.com/burtek/dtrw-app-apteczka/commit/6c4efbcdc1e7d3bf4ee952e2fa913a5d280d5b41))
+* reconfigure tests and coverage and bump coverage ([#43](https://github.com/burtek/dtrw-app-apteczka/issues/43)) ([27a7a55](https://github.com/burtek/dtrw-app-apteczka/commit/27a7a55ca4034954b373ddc6e7073cef578964ac))
+
+
+### Continuous Integration
+
+* **github-actions:** update actions/github-script action to v9 ([#38](https://github.com/burtek/dtrw-app-apteczka/issues/38)) ([fb8b69f](https://github.com/burtek/dtrw-app-apteczka/commit/fb8b69fd624b84480dfdbf2411007dea629ae209))
+* setup test coverage reporting ([#32](https://github.com/burtek/dtrw-app-apteczka/issues/32)) ([6c4efbc](https://github.com/burtek/dtrw-app-apteczka/commit/6c4efbcdc1e7d3bf4ee952e2fa913a5d280d5b41))
+* update renovate config ([f8a9315](https://github.com/burtek/dtrw-app-apteczka/commit/f8a9315d63fbf9fabf181f43b9c536b7abadb49a))
+
 ## [1.1.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.0...v1.1.1) (2026-12-10)
 
 
