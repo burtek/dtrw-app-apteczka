@@ -8,6 +8,7 @@ import { selectFormsById, useGetMedicineFormsQuery } from '../../store/medicine-
 import { selectGroupMedicineStockByVariant, selectMedicineStockById, useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
 import { selectGroupMedicineVariantByMedicine, selectMedicineVariantById, useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import { selectMedicineById, selectMedicines, useGetMedicinesQuery } from '../../store/medicine.api';
+import { getEffectiveExpirationDate } from '../main/effective-expiration';
 
 import ManagementEditMedicine from './edit.medicine';
 import ManagementEditMedicineStock from './edit.medicine-stock';
@@ -57,11 +58,17 @@ function Management() {
                 key: `var-${variant.id}`,
                 title: forms[variant.formId].name + (variant.strength ? ` (${variant.strength})` : ''),
                 data: { type: 'variant', id: variant.id },
-                children: stockByVariant[variant.id]?.map<TreeDataNodeWithData>(stockItem => ({
-                    key: `stock-${stockItem.id}`,
-                    title: `Op. ważne do ${dayjs(stockItem.expirationOpened ?? stockItem.expirationDefault).format('DD/MM/YYYY')}`,
-                    data: { type: 'stock', id: stockItem.id }
-                }))
+                children: stockByVariant[variant.id]?.map<TreeDataNodeWithData>(stockItem => {
+                    const effectiveExpiration = getEffectiveExpirationDate(
+                        dayjs(stockItem.expirationDefault),
+                        stockItem.expirationOpened ? dayjs(stockItem.expirationOpened) : null
+                    );
+                    return {
+                        key: `stock-${stockItem.id}`,
+                        title: `Op. ważne do ${effectiveExpiration.effectiveExpiration.format('DD/MM/YYYY')}${effectiveExpiration.isUsingShorterDate ? '*' : ''}`,
+                        data: { type: 'stock', id: stockItem.id }
+                    };
+                })
             }))
         })),
         [forms, medicines, stockByVariant, variantsByMedicine]

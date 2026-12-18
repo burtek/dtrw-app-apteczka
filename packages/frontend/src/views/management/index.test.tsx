@@ -157,7 +157,7 @@ describe('Management', () => {
                     fullAmount: 100,
                     currentAmount: 50,
                     expirationDefault: '2027-02-20',
-                    expirationOpened: null,
+                    expirationOpened: '2027-03-01',
                     tags: [],
                     notes: null,
                     lastCheck: '2026-12-01T00:00:00Z'
@@ -174,7 +174,7 @@ describe('Management', () => {
 
         expect(screen.getByRole('button', { name: 'Tablet (500 mg)' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Syrop' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Op. ważne do 10/01/2027' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Op. ważne do 10/01/2027*' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Op. ważne do 20/02/2027' })).toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: 'Paracetamol' }));
@@ -190,7 +190,7 @@ describe('Management', () => {
         expect(screen.getByText('Forma leku')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Zapisz' })).toBeEnabled();
 
-        await user.click(screen.getByRole('button', { name: 'Op. ważne do 10/01/2027' }));
+        await user.click(screen.getByRole('button', { name: 'Op. ważne do 10/01/2027*' }));
 
         expect(screen.getByText('Pełna ilość')).toBeInTheDocument();
         expect(screen.getByText('Aktualna ilość')).toBeInTheDocument();

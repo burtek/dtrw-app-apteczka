@@ -3,6 +3,7 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 
 import RowActions from './actions';
+import { getEffectiveExpirationDate } from './effective-expiration';
 import styles from './main.module.scss';
 import type { MedicineRow } from './types';
 
@@ -45,19 +46,23 @@ export const columns: ColumnsType<MedicineRow> = [
         dataIndex: ['stock', 'expirationDefault'],
         render: (_value, row) => {
             if (row.stock?.stockId) {
-                return dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).format('DD/MM/YYYY');
+                const effectiveExpiration = getEffectiveExpirationDate(row.stock.expirationDefault, row.stock.expirationOpened);
+                return effectiveExpiration.effectiveExpiration.format('DD/MM/YYYY') + (effectiveExpiration.isUsingShorterDate ? '*' : '');
             }
             return 'brak';
         },
         onCell: row => {
             let className: string | undefined;
 
-            if (!!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs())) {
-                // expired
-                className = styles.expired;
-            } else if (!!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs().add(4, 'weeks'))) {
-                // expiring in 4 weeks
-                className = styles.almostExpired;
+            if (row.stock?.stockId) {
+                const { effectiveExpiration } = getEffectiveExpirationDate(row.stock.expirationDefault, row.stock.expirationOpened);
+                if (effectiveExpiration.isBefore(dayjs())) {
+                    // expired
+                    className = styles.expired;
+                } else if (effectiveExpiration.isBefore(dayjs().add(4, 'weeks'))) {
+                    // expiring in 4 weeks
+                    className = styles.almostExpired;
+                }
             }
 
             return { className };
@@ -98,7 +103,10 @@ export const columns: ColumnsType<MedicineRow> = [
         dataIndex: ['stock', 'lastCheck'],
         render: (value?: string | null) => (value ? dayjs(value).format('DD/MM/YYYY HH:mm') : 'brak'),
         onCell: row => {
-            const isExpired = !!row.stock?.stockId && dayjs(row.stock.expirationOpened ?? row.stock.expirationDefault).isBefore(dayjs().subtract(4, 'weeks'));
+            const isExpired = !!row.stock?.stockId
+                && getEffectiveExpirationDate(row.stock.expirationDefault, row.stock.expirationOpened)
+                    .effectiveExpiration
+                    .isBefore(dayjs().subtract(4, 'weeks'));
 
             return {
                 className: isExpired ? styles.inventoryOutdated : undefined

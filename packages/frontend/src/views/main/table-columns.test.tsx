@@ -121,8 +121,22 @@ describe('table columns', () => {
             expirationDefault: dayjs('2028-01-01'),
             expirationOpened: null
         };
+        const openedAfterDefaultRow = usageRow('item');
+        openedAfterDefaultRow.stock = {
+            ...openedAfterDefaultRow.stock!,
+            expirationDefault: dayjs('2028-01-01'),
+            expirationOpened: dayjs('2028-02-01')
+        };
+        const openedBeforeDefaultRow = usageRow('item');
+        openedBeforeDefaultRow.stock = {
+            ...openedBeforeDefaultRow.stock!,
+            expirationDefault: dayjs('2028-01-01'),
+            expirationOpened: dayjs('2027-12-01')
+        };
 
         expect(expirationColumn?.render?.(undefined, expiredRow, 0)).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+        expect(expirationColumn?.render?.(undefined, openedAfterDefaultRow, 0)).toBe('01/01/2028');
+        expect(expirationColumn?.render?.(undefined, openedBeforeDefaultRow, 0)).toBe('01/12/2027*');
 
         const expiredCell = expirationColumn?.onCell?.(expiredRow, 0);
         const almostExpiredCell = expirationColumn?.onCell?.(almostExpiredRow, 0);

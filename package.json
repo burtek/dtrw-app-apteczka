@@ -33,6 +33,7 @@
     "test:coverage": "pnpm -r --parallel --aggregate-output --no-bail run test:coverage",
     "test:coverage:ci": "pnpm -r --parallel --aggregate-output --no-bail run test:coverage:ci",
     "test:coverage:ci:merge": "vitest-coverage-merge packages/*/coverage -o ./merged-coverage",
+    "tcm": "pnpm test:coverage; rc=$?; pnpm test:coverage:ci:merge; exit $rc",
     "test:watch": "vitest watch",
     "test:playwright": "playwright test",
     "test:all": "pnpm --parallel --aggregate-output --no-bail run /^test(:playwright)?$/",

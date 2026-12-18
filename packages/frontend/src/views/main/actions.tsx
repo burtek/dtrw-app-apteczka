@@ -5,16 +5,20 @@ import type { ItemType as _ItemType, MenuItemType } from 'antd/es/menu/interface
 import { useCallback, useMemo, useState } from 'react';
 
 import { useAddStockModal } from '../../context/addStockModal';
+import OpenStockModal from '../../modals/open-stock';
 import UpdateStockModal from '../../modals/update-stock';
 import { useDeleteMedicineStockEntryMutation } from '../../store/medicine-stock.api';
+import type { MedicineVariant } from '../../store/medicine-variant.api';
 import { useDeleteMedicineVariantMutation, useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import { useDeleteMedicineMutation } from '../../store/medicine.api';
 
+import { getEffectiveExpirationDate } from './effective-expiration';
 import type { MedicineRow } from './types';
 
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const ActionType = {
+    OPEN_STOCK: 'open-stock',
     UPDATE_STOCK: 'update-stock',
     REMOVE_STOCK: 'remove-stock',
     ADD_STOCK: 'add-stock',
@@ -35,6 +39,11 @@ function RowActions({ row }: Props) {
 
     const menuItems = useMemo<ItemType[]>(() => {
         const options: Array<ItemType | undefined | null | 0> = [
+            {
+                key: ActionType.OPEN_STOCK,
+                label: 'Otwórz opakowanie',
+                disabled: !row.stock?.stockId
+            },
             {
                 key: ActionType.UPDATE_STOCK,
                 label: 'Aktualizuj stan',
@@ -65,6 +74,10 @@ function RowActions({ row }: Props) {
     }, [row.stock]);
 
     const [updateModalState, setUpdateModalState] = useState<{ show: false } | { show: true; stockId: number }>({ show: false });
+    const [openModalState, setOpenModalState] = useState<
+        | { show: false }
+        | { show: true; stockId: number; initialRule: MedicineVariant['expirationOpenedRule'] }
+    >({ show: false });
 
     const [deleteStock, { isLoading: isDeletingStock }] = useDeleteMedicineStockEntryMutation();
     const [deleteVariant, { isLoading: isDeletingVariant }] = useDeleteMedicineVariantMutation();
@@ -73,6 +86,20 @@ function RowActions({ row }: Props) {
     const handleRowAction = useCallback<NonNullable<NonNullable<DropdownProps['menu']>['onClick']>>(({ key }) => {
         const { stock } = row;
         switch (key) {
+            case ActionType.OPEN_STOCK: {
+                if (!stock?.stockId) {
+                    return;
+                }
+
+                const variant = medicineVariants.find(v => v.id === stock.variantId);
+
+                setOpenModalState({
+                    show: true,
+                    stockId: stock.stockId,
+                    initialRule: variant?.expirationOpenedRule ?? null
+                });
+                break;
+            }
             case ActionType.UPDATE_STOCK: {
                 /* v8 ignore if -- @preserve */
                 if (!stock?.stockId) {
@@ -86,9 +113,10 @@ function RowActions({ row }: Props) {
                 if (!stock?.stockId) {
                     return;
                 }
+                const { effectiveExpiration } = getEffectiveExpirationDate(stock.expirationDefault, stock.expirationOpened);
                 Modal.confirm({
                     title: 'Usunąć opakowanie?',
-                    content: `${row.name}, ${stock.formName}, ważne do ${(stock.expirationOpened ?? stock.expirationDefault).format('DD/MM/YYYY')}`,
+                    content: `${row.name}, ${stock.formName}, ważne do ${effectiveExpiration.format('DD/MM/YYYY')}`,
                     onOk() {
                         void deleteStock({ id: stock.stockId });
                     }
@@ -152,6 +180,15 @@ function RowActions({ row }: Props) {
                     stockId={updateModalState.stockId}
                     onClose={() => {
                         setUpdateModalState({ show: false });
+                    }}
+                />
+            )}
+            {openModalState.show && (
+                <OpenStockModal
+                    stockId={openModalState.stockId}
+                    initialRule={openModalState.initialRule}
+                    onClose={() => {
+                        setOpenModalState({ show: false });
                     }}
                 />
             )}
