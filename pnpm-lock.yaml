@@ -226,8 +226,8 @@ importers:
         specifier: ^21.2.0
         version: 21.3.0
       '@dtrw/create-dtrw-app':
-        specifier: 1.5.1
-        version: 1.5.1
+        specifier: 1.6.1
+        version: 1.6.1
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -582,8 +582,8 @@ packages:
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
 
-  '@dtrw/create-dtrw-app@1.5.1':
-    resolution: {integrity: sha512-vXuLNEaP1DfxpuD6Apw8QkXToFYGMgLkCOuG4VqInN/0j6PMQ/mdWCOSYnqKNbztLO51fGsxVRnW0EoVG5pVSA==}
+  '@dtrw/create-dtrw-app@1.6.1':
+    resolution: {integrity: sha512-Xi0czQ0TdK/9EYeydJI0wE49NzZsFXNPPCg0qC1VVI+5fMi63evvB6BRu6SV9tqy4Mb+460l1gJ8krdpu30HMQ==}
     engines: {node: '>=24', pnpm: '>=8'}
     hasBin: true
 
@@ -4208,12 +4208,13 @@ snapshots:
 
   '@conventional-changelog/template@1.4.1': {}
 
-  '@dtrw/create-dtrw-app@1.5.1':
+  '@dtrw/create-dtrw-app@1.6.1':
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       commander: 15.1.0
       empathic: 2.1.0
       handlebars: 4.7.10
+      js-yaml: 5.6.0
       obug: 3.0.0
       yaml: 2.9.1
 

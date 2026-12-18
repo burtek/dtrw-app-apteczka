@@ -60,7 +60,7 @@ jobs:
         name: Ensure containers stay healthy for 30s
         run: |
           set -eu
-          services="frontend backend"
+          services="$(docker compose config --services)"
           for i in $(seq 1 6); do
             echo "Check $i/6"
             for svc in $services; do
