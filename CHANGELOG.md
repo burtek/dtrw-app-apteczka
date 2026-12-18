@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.2.1...v1.3.0) (2026-12-18)
+
+
+### Features
+
+* **frontend:** add proper notification for errors in forms ([#54](https://github.com/burtek/dtrw-app-apteczka/issues/54)) ([fc6e6df](https://github.com/burtek/dtrw-app-apteczka/commit/fc6e6df13b73db1b8541d270d7a62b5f7ea2664a))
+* **frontend:** implement expiration rule input and view ([#51](https://github.com/burtek/dtrw-app-apteczka/issues/51)) ([840bdd3](https://github.com/burtek/dtrw-app-apteczka/commit/840bdd31736d2c237a8f254d64d2917f8b283c8d))
+
+
+### Miscellaneous Chores
+
+* **deps:** update pnpm to v12.30.1 ([#53](https://github.com/burtek/dtrw-app-apteczka/issues/53)) ([5ec1811](https://github.com/burtek/dtrw-app-apteczka/commit/5ec1811c004747581adf4e472231745e78496604))
+* remove skills.dir from pnpm workspace config ([8722029](https://github.com/burtek/dtrw-app-apteczka/commit/87220293cc1fdbf091e43a5b35a64588e2b97676))
+
 ## [1.2.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.2.0...v1.2.1) (2026-12-18)
 
 
