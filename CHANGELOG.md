@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.0...v1.3.1) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* update test:watch script ([#55](https://github.com/burtek/dtrw-app-apteczka/issues/55)) ([f51ce21](https://github.com/burtek/dtrw-app-apteczka/commit/f51ce213186dfd2ea92333448edec0b4d56108ad))
+* upgrade to generator v1.6.1 ([d6a2cb2](https://github.com/burtek/dtrw-app-apteczka/commit/d6a2cb25a604ece8b76ae9a4ce8c0528b201e3ab))
+
 ## [1.3.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.2.1...v1.3.0) (2026-12-18)
 
 
