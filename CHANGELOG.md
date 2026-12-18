@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.1...v1.3.2) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* gitignore ([8206374](https://github.com/burtek/dtrw-app-apteczka/commit/820637458aa50af187da0d0332163bc935fcec40))
+* update dependencies list ([a56d8e0](https://github.com/burtek/dtrw-app-apteczka/commit/a56d8e0a8ae5f31f2bca7b9fa323917a16d3bfb0))
+
 ## [1.3.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 
