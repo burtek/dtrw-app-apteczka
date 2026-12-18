@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.2.0...v1.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency immer to v11.2.15 ([#47](https://github.com/burtek/dtrw-app-apteczka/issues/47)) ([fb8c025](https://github.com/burtek/dtrw-app-apteczka/commit/fb8c025d2fbcc24d262a0f6399e7915753ff9ce3))
+* **docker:** update node.js to v26.15.1 ([#49](https://github.com/burtek/dtrw-app-apteczka/issues/49)) ([66b6d56](https://github.com/burtek/dtrw-app-apteczka/commit/66b6d563e5e8e141c4e05f717506233a84bbf1c9))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @playwright/test to v1.66.1 ([#50](https://github.com/burtek/dtrw-app-apteczka/issues/50)) ([448b268](https://github.com/burtek/dtrw-app-apteczka/commit/448b26873be777c73cfca310dab8bd04fb4902ea))
+
+
+### Tests
+
+* fix broken test ([624a498](https://github.com/burtek/dtrw-app-apteczka/commit/624a4984aaaf6774f147042f25df257a2237603a))
+
 ## [1.2.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.1.1...v1.2.0) (2026-12-17)
 
 
