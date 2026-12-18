@@ -1,16 +1,12 @@
-import { Alert, Button, Checkbox, Divider, Form, Input, InputNumber, Select, Space } from 'antd';
+import { Alert, Button, Checkbox, Divider, Form, Input, Select } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 
+import ExpirationRuleInput from '../../components/expiration-rule-input';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
 import { useAddVariantMutation } from '../../store/medicine-variant.api';
 import { useErrorMessage } from '../../utils/use-error-message';
 
-
-const pl = new Intl.PluralRules('pl-PL');
-const formatPlural = (one: string, few: string, many: string, count: number) =>
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    ({ one, few, many })[pl.select(count) as 'one' | 'few' | 'many'];
 
 function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
     const { data: forms = [] } = useGetMedicineFormsQuery();
@@ -110,46 +106,22 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
                     onClick={toggleExpRule}
                 />
             </Form.Item>
-            <Form.Item
-                label="Reguła"
+            <ExpirationRuleInput
                 required
                 hidden={!expRule}
-            >
-                {expRule && (
-                    <Space.Compact style={{ width: '100%' }}>
-                        <InputNumber
-                            min={1}
-                            style={{ minWidth: 130 }}
-                            placeholder="Liczba jednostek"
-                            value={expRule.amount}
-                            onChange={(amount: null | number) => {
-                                setExpRule({ ...expRule, amount });
-                            }}
-                        />
-                        <Select
-                            style={{ minWidth: 130 }}
-                            placeholder="Jednostka czasu"
-                            options={[
-                                {
-                                    value: 'day' as const,
-                                    label: formatPlural('dzień', 'dni', 'dni', expRule.amount ?? 0)
-                                },
-                                {
-                                    value: 'week' as const,
-                                    label: formatPlural('tydzień', 'tygodnie', 'tygodni', expRule.amount ?? 0)
-                                },
-                                {
-                                    value: 'month' as const,
-                                    label: formatPlural('miesiąc', 'miesiące', 'miesięcy', expRule.amount ?? 0)
-                                }
-                            ]}
-                            onSelect={(_, { value }) => {
-                                setExpRule({ ...expRule, unit: value });
-                            }}
-                        />
-                    </Space.Compact>
-                )}
-            </Form.Item>
+                amount={expRule?.amount ?? null}
+                unit={expRule?.unit ?? null}
+                onAmountChange={amount => {
+                    if (expRule) {
+                        setExpRule({ ...expRule, amount });
+                    }
+                }}
+                onUnitChange={unit => {
+                    if (expRule) {
+                        setExpRule({ ...expRule, unit });
+                    }
+                }}
+            />
             {errorMessage && (
                 <Alert
                     title={errorMessage}

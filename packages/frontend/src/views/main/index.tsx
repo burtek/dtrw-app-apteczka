@@ -9,6 +9,7 @@ import { useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
 import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import { useGetMedicinesQuery } from '../../store/medicine.api';
 
+import { getEffectiveExpirationDate } from './effective-expiration';
 import styles from './main.module.scss';
 import { columns } from './table-columns';
 import type { MedicineRow } from './types';
@@ -150,5 +151,9 @@ export function compareMedicineRows(a: MedicineRow, b: MedicineRow): number {
         }
         return a.stock.variantId - b.stock.variantId;
     }
-    return (a.stock.expirationOpened ?? a.stock.expirationDefault).diff(b.stock.expirationOpened ?? b.stock.expirationDefault);
+    return getEffectiveExpirationDate(a.stock.expirationDefault, a.stock.expirationOpened)
+        .effectiveExpiration
+        .diff(
+            getEffectiveExpirationDate(b.stock.expirationDefault, b.stock.expirationOpened).effectiveExpiration
+        );
 }

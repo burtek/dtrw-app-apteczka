@@ -287,7 +287,7 @@ describe('add stock wizard steps', () => {
         expect(unitSelect).toBeDefined();
 
         await user.click(unitSelect as HTMLElement);
-        await user.click(await screen.findByText('tygodnie'));
+        await user.click(await screen.findByText('Tygodnie'));
 
         await user.click(screen.getByRole('button', { name: 'Stwórz lek' }));
 

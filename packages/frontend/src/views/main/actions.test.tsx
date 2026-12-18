@@ -25,6 +25,28 @@ vitest.mock('../../modals/update-stock', () => ({
         </section>
     )
 }));
+vitest.mock('../../modals/open-stock', () => ({
+    default: ({
+        stockId,
+        initialRule,
+        onClose
+    }: {
+        stockId: number;
+        initialRule: { amount: number; unit: 'day' | 'week' | 'month' } | null;
+        onClose: () => void;
+    }) => (
+        <section aria-label="Open stock modal">
+            <span>{stockId}</span>
+            <span>{initialRule ? `${initialRule.amount}-${initialRule.unit}` : 'no-rule'}</span>
+            <button
+                type="button"
+                onClick={onClose}
+            >
+                Close open
+            </button>
+        </section>
+    )
+}));
 vitest.mock('../../store/medicine-stock.api');
 vitest.mock('../../store/medicine-variant.api');
 vitest.mock('../../store/medicine.api');
@@ -45,7 +67,7 @@ function stockedRow(): MedicineRow {
             currentAmount: 12,
             expirationDefault: dayjs('2027-01-01'),
             expirationOpenedRule: null,
-            expirationOpened: null,
+            expirationOpened: dayjs('2027-01-10'),
             tags: [],
             notes: null,
             lastCheck: dayjs('2026-12-01')
@@ -108,7 +130,7 @@ describe('RowActions', () => {
                 formId: 1,
                 strength: null,
                 description: 'Tablet',
-                expirationOpenedRule: null
+                expirationOpenedRule: { amount: 2, unit: 'week' }
             }]
         } as never);
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
@@ -154,6 +176,43 @@ describe('RowActions', () => {
             await user.click(within(modal).getByRole('button', { name: 'Close update' }));
 
             expect(screen.queryByLabelText('Update stock modal')).not.toBeInTheDocument();
+        });
+
+        describe('OPEN_STOCK action', () => {
+            it('opens the open-stock modal and closes it', async () => {
+                const { container } = render(
+                    <AddStockModalProvider>
+                        <RowActions row={stockedRow()} />
+                    </AddStockModalProvider>
+                );
+                const user = await openMenu(container);
+
+                await user.click(await screen.findByText('Otwórz opakowanie'));
+
+                const modal = screen.getByLabelText('Open stock modal');
+
+                expect(within(modal).getByText('20')).toBeInTheDocument();
+                expect(within(modal).getByText('2-week')).toBeInTheDocument();
+
+                await user.click(within(modal).getByRole('button', { name: 'Close open' }));
+
+                expect(screen.queryByLabelText('Open stock modal')).not.toBeInTheDocument();
+            });
+
+            it('does nothing when force-triggered for unstocked row', async () => {
+                const { container } = render(
+                    <AddStockModalProvider>
+                        <RowActions row={emptyVariantRow()} />
+                    </AddStockModalProvider>
+                );
+                const user = await openMenu(container);
+
+                await user.click(await screen.findByText('Otwórz opakowanie'));
+
+                const modal = screen.queryByLabelText('Open stock modal');
+
+                expect(modal).not.toBeInTheDocument();
+            });
         });
 
         it('does nothing when force-triggered for unstocked row', async () => {

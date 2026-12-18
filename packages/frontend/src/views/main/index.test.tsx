@@ -410,5 +410,17 @@ describe('MainTableView', () => {
                 }
             }
         )).toBeLessThan(0);
+        expect(compareMedicineRows(
+            stocked,
+            {
+                ...stocked,
+                stock: {
+                    ...stocked.stock,
+                    stockId: 12,
+                    expirationDefault: dayjs('2028-01-01'),
+                    expirationOpened: dayjs('2026-01-01')
+                }
+            }
+        )).toBeGreaterThan(0);
     });
 });
