@@ -1,16 +1,17 @@
-import { Alert, Button, Checkbox, Divider, Form, Input, Select } from 'antd';
+import { Button, Checkbox, Divider, Form, Input, Select } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import ExpirationRuleInput from '../../components/expiration-rule-input';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
 import { useAddVariantMutation } from '../../store/medicine-variant.api';
-import { useErrorMessage } from '../../utils/use-error-message';
+import { getErrorMessage } from '../../utils/use-error-message';
 
 
 function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
     const { data: forms = [] } = useGetMedicineFormsQuery();
-    const [createVariant, { error, isLoading }] = useAddVariantMutation();
+    const [createVariant, { isLoading }] = useAddVariantMutation();
 
     const formOptions = useMemo(
         () => forms.map(form => ({
@@ -44,12 +45,12 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
             });
             if (result.data) {
                 onVariantSelect(result.data);
+            } else {
+                toast.error(`Błąd: ${getErrorMessage(result.error)}`);
             }
         },
         [createVariant, description, expRule, formId, medicineId, onVariantSelect, strength]
     );
-
-    const errorMessage = useErrorMessage(error);
 
     return (
         <Form
@@ -122,12 +123,6 @@ function CreateVariantStep({ medicineId, onVariantSelect }: Props) {
                     }
                 }}
             />
-            {errorMessage && (
-                <Alert
-                    title={errorMessage}
-                    type="error"
-                />
-            )}
             <Button
                 onClick={handleCreate}
                 disabled={!formId || !description || (!!expRule && (!expRule.amount || !expRule.unit)) || isLoading}

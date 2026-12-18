@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
+import { toast } from 'react-toastify';
 
 import * as medicineStockApi from '../../store/medicine-stock.api';
 
@@ -106,6 +107,11 @@ vitest.mock('antd', () => ({
 /* eslint-enable @typescript-eslint/naming-convention */
 
 vitest.mock('../../store/medicine-stock.api');
+vitest.mock('react-toastify', () => ({
+    toast: {
+        error: vitest.fn()
+    }
+}));
 
 describe('OpenStockModal', () => {
     const update = vitest.fn();
@@ -204,5 +210,28 @@ describe('OpenStockModal', () => {
         await waitFor(() => {
             expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
         });
+    });
+
+    it('shows an error toast when saving fails', async () => {
+        const user = userEvent.setup();
+        const onClose = vitest.fn();
+        update.mockResolvedValue({ error: { status: 500, data: { message: 'failed' } } });
+
+        render(
+            <OpenStockModal
+                stockId={23}
+                initialRule={{ amount: 1, unit: 'week' }}
+                onClose={onClose}
+            />
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => {
+            expect(update).toHaveBeenCalled();
+        });
+
+        expect(toast.error).toHaveBeenCalledWith('Błąd: 500: failed');
+        expect(onClose).not.toHaveBeenCalled();
     });
 });

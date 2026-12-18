@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'react-toastify';
 
 import * as medicineFormApi from '../../store/medicine-form.api';
 import * as medicineStockApi from '../../store/medicine-stock.api';
@@ -69,6 +70,11 @@ vitest.mock('../../store/medicine.api');
 vitest.mock('../../store/medicine-form.api');
 vitest.mock('../../store/medicine-variant.api');
 vitest.mock('../../store/medicine-stock.api');
+vitest.mock('react-toastify', () => ({
+    toast: {
+        error: vitest.fn()
+    }
+}));
 
 describe('add stock wizard steps', () => {
     beforeEach(() => {
@@ -210,16 +216,22 @@ describe('add stock wizard steps', () => {
         });
     });
 
-    it('renders numeric mutation errors for medicine creation', () => {
+    it('shows numeric mutation errors for medicine creation in toast', async () => {
+        const user = userEvent.setup();
+        const createMedicine = vitest.fn().mockResolvedValue({ error: { status: 409, data: { message: 'exists' } } });
         vitest.mocked(medicineApi.useAddMedicineMutation).mockReturnValue([
-            vitest.fn(),
-            { error: { status: 409, data: { message: 'exists' } }, isLoading: false }
+            createMedicine,
+            { isLoading: false }
         ] as never);
 
         render(<CreateMedicineStep onMedicineSelect={vitest.fn()} />);
 
-        expect(screen.getByRole('alert')).toHaveTextContent('409');
-        expect(screen.getByRole('alert')).toHaveTextContent('exists');
+        await user.type(screen.getByPlaceholderText('Nazwa'), 'Aspirin');
+        await user.click(screen.getByRole('button', { name: 'Stwórz lek' }));
+
+        await waitFor(() => {
+            expect(toast.error).toHaveBeenCalledWith('Błąd: 409: exists');
+        });
     });
 
     it('does not create a variant with an incomplete expiration rule', async () => {
@@ -304,10 +316,12 @@ describe('add stock wizard steps', () => {
         expect(onVariantSelect).toHaveBeenCalled();
     });
 
-    it('renders string mutation errors for variant creation', () => {
+    it('shows string mutation errors for variant creation in toast', async () => {
+        const user = userEvent.setup();
+        const createVariant = vitest.fn().mockResolvedValue({ error: { status: 'PARSING_ERROR', data: null } });
         vitest.mocked(medicineVariantApi.useAddVariantMutation).mockReturnValue([
-            vitest.fn(),
-            { error: { status: 'PARSING_ERROR', data: null }, isLoading: false }
+            createVariant,
+            { isLoading: false }
         ] as never);
 
         render(
@@ -317,22 +331,37 @@ describe('add stock wizard steps', () => {
             />
         );
 
-        expect(screen.getByRole('alert')).toHaveTextContent('PARSING_ERROR');
+        await user.type(screen.getByPlaceholderText('Opis'), 'Tablet');
+        await user.click(screen.getByRole('combobox'));
+        await user.click(await screen.findByText('Tablet'));
+        await user.click(screen.getByRole('button', { name: 'Stwórz lek' }));
+
+        await waitFor(() => {
+            expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('PARSING_ERROR'));
+        });
     });
 
-    it('renders native mutation errors for medicine and variant creation', () => {
+    it('shows native mutation errors for medicine and variant creation in toast', async () => {
+        const user = userEvent.setup();
+        const createMedicine = vitest.fn().mockResolvedValue({ error: new Error('Network offline') });
         vitest.mocked(medicineApi.useAddMedicineMutation).mockReturnValue([
-            vitest.fn(),
-            { error: new Error('Network offline'), isLoading: false }
+            createMedicine,
+            { isLoading: false }
         ] as never);
 
         const { rerender } = render(<CreateMedicineStep onMedicineSelect={vitest.fn()} />);
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Network offline');
+        await user.type(screen.getByPlaceholderText('Nazwa'), 'Aspirin');
+        await user.click(screen.getByRole('button', { name: 'Stwórz lek' }));
 
+        await waitFor(() => {
+            expect(toast.error).toHaveBeenCalledWith('Błąd: Error: Network offline');
+        });
+
+        const createVariant = vitest.fn().mockResolvedValue({ error: new Error('Variant unavailable') });
         vitest.mocked(medicineVariantApi.useAddVariantMutation).mockReturnValue([
-            vitest.fn(),
-            { error: new Error('Variant unavailable'), isLoading: false }
+            createVariant,
+            { isLoading: false }
         ] as never);
 
         rerender(
@@ -342,7 +371,14 @@ describe('add stock wizard steps', () => {
             />
         );
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Variant unavailable');
+        await user.type(screen.getByPlaceholderText('Opis'), 'Tablet');
+        await user.click(screen.getByRole('combobox'));
+        await user.click(await screen.findByText('Tablet'));
+        await user.click(screen.getByRole('button', { name: 'Stwórz lek' }));
+
+        await waitFor(() => {
+            expect(toast.error).toHaveBeenCalledWith('Błąd: Error: Variant unavailable');
+        });
     });
 
     it('does not add stock when current amount exceeds full amount', async () => {
@@ -404,12 +440,12 @@ describe('add stock wizard steps', () => {
         expect(screen.getByText('full disabled')).toBeInTheDocument();
     });
 
-    it('adds stock for an ml variant and reports a save error', async () => {
+    it('adds stock for an ml variant and reports a save error in toast', async () => {
         const user = userEvent.setup();
         const addStock = vitest.fn().mockResolvedValue({ error: { status: 500, data: { message: 'failed' } } });
         vitest.mocked(medicineStockApi.useAddMedicineStockMutation).mockReturnValue([
             addStock,
-            { error: { status: 500, data: { message: 'failed' } }, isLoading: false }
+            { isLoading: false }
         ] as never);
         const onSaved = vitest.fn();
 
@@ -437,7 +473,7 @@ describe('add stock wizard steps', () => {
             expect(addStock).toHaveBeenCalled();
         });
 
-        expect(screen.getByRole('alert')).toHaveTextContent('500');
+        expect(toast.error).toHaveBeenCalledWith('Błąd: 500: failed');
         expect(onSaved).not.toHaveBeenCalled();
     });
 });

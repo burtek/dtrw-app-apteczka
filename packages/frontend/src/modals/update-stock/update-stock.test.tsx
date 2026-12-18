@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'react-toastify';
 
 import * as medicineFormApi from '../../store/medicine-form.api';
 import * as medicineStockApi from '../../store/medicine-stock.api';
@@ -98,6 +99,11 @@ vitest.mock('antd', () => ({
 vitest.mock('../../store/medicine-form.api');
 vitest.mock('../../store/medicine-stock.api');
 vitest.mock('../../store/medicine-variant.api');
+vitest.mock('react-toastify', () => ({
+    toast: {
+        error: vitest.fn()
+    }
+}));
 
 describe('UpdateStockModal', () => {
     const update = vitest.fn();
@@ -193,7 +199,7 @@ describe('UpdateStockModal', () => {
         expect(update).not.toHaveBeenCalled();
     });
 
-    it('shows an error when the stock cannot be found', () => {
+    it('shows an error toast when the stock cannot be found', async () => {
         vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({ data: [] } as never);
 
         render(
@@ -203,7 +209,9 @@ describe('UpdateStockModal', () => {
             />
         );
 
-        expect(screen.getByText(/Wystąpił błąd/)).toBeInTheDocument();
+        await waitFor(() => {
+            expect(toast.error).toHaveBeenCalledWith('Błąd: Nie znaleziono zapasu do edycji');
+        });
     });
 
     it('keeps ml and percentage variants visible and does not close after update errors', async () => {
@@ -233,6 +241,7 @@ describe('UpdateStockModal', () => {
             expect(update).toHaveBeenCalled();
         });
 
+        expect(toast.error).toHaveBeenCalledWith('Błąd: 500: "failed"');
         expect(onClose).not.toHaveBeenCalled();
     });
 });

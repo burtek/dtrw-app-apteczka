@@ -2,10 +2,12 @@ import { Form, Modal, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { useCallback, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import ExpirationRuleInput from '../../components/expiration-rule-input';
 import { useUpdateMedicineStockMutation } from '../../store/medicine-stock.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
+import { getErrorMessage } from '../../utils/use-error-message';
 
 
 type ExpirationOpenedRule = MedicineVariant['expirationOpenedRule'];
@@ -41,9 +43,11 @@ function OpenStockModal({ stockId, initialRule, onClose }: Props) {
             expirationOpened: expirationDate.format('YYYY-MM-DD')
         });
 
-        if (!result.error) {
-            onClose();
+        if (result.error) {
+            toast.error(`Błąd: ${getErrorMessage(result.error)}`);
+            return;
         }
+        onClose();
     }, [expirationDate, isRuleComplete, onClose, stockId, update]);
 
     return (

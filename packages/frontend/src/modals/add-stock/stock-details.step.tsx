@@ -1,17 +1,19 @@
-import { Button, Alert, DatePicker, Input, Form } from 'antd';
+import { Button, DatePicker, Input, Form } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import StockAmountInput from '../../components/stock-amount';
 import TagsSelect from '../../components/tags-select';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import { useAddMedicineStockMutation } from '../../store/medicine-stock.api';
 import type { MedicineVariant } from '../../store/medicine-variant.api';
+import { getErrorMessage } from '../../utils/use-error-message';
 
 
 function StockDetailsStep({ variant, onSaved }: Props) {
     const { data: forms = [] } = useGetMedicineFormsQuery();
-    const [addStock, { error, isLoading: isSaving }] = useAddMedicineStockMutation();
+    const [addStock, { isLoading: isSaving }] = useAddMedicineStockMutation();
 
     const [currentAmount, setCurrentAmount] = useState<null | number>(null);
     const [fullAmount, setFullAmount] = useState<null | number>(null);
@@ -33,29 +35,14 @@ function StockDetailsStep({ variant, onSaved }: Props) {
                 tags,
                 notes
             });
-            if (!result.error) {
-                onSaved();
+            if (result.error) {
+                toast.error(`Błąd: ${getErrorMessage(result.error)}`);
+                return;
             }
+            onSaved();
         },
         [addStock, currentAmount, expirationDefault, fullAmount, notes, onSaved, tags, variant.id]
     );
-
-    const errorMessage = useMemo(() => {
-        if (!error) {
-            return null;
-        }
-        if ('status' in error) {
-            if (typeof error.status === 'number') {
-                return `${error.status}: ${JSON.stringify(error.data)}`;
-            }
-            if (typeof error.status === 'string') {
-                return `${error.status}: ${JSON.stringify(error)}`;
-            }
-        } else {
-            return [error.name, error.message].filter(Boolean).join(': ');
-        }
-        return null;
-    }, [error]);
 
     const formHandler = useMemo(() => {
         const formType = forms.find(f => f.id === variant.formId)?.unit;
@@ -140,12 +127,6 @@ function StockDetailsStep({ variant, onSaved }: Props) {
                 />
             </Form.Item>
 
-            {errorMessage && (
-                <Alert
-                    title={errorMessage}
-                    type="error"
-                />
-            )}
             <Button
                 onClick={handleCreate}
                 disabled={!currentAmount || !fullAmount || currentAmount > fullAmount}

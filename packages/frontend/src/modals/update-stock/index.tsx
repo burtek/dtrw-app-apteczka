@@ -1,11 +1,13 @@
 import { Flex, Form, Input, Modal } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import StockAmountInput from '../../components/stock-amount';
 import TagsSelect from '../../components/tags-select';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
 import { useGetMedicineStocksQuery, useUpdateMedicineStockMutation } from '../../store/medicine-stock.api';
 import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
+import { getErrorMessage } from '../../utils/use-error-message';
 
 
 function UpdateStockModal({ stockId, onClose }: Props) {
@@ -39,15 +41,23 @@ function UpdateStockModal({ stockId, onClose }: Props) {
         setNotes(stock?.notes ?? '');
     }, [stock]);
 
+    useEffect(() => {
+        if (medicineStock && !stock) {
+            toast.error('Błąd: Nie znaleziono zapasu do edycji');
+        }
+    }, [medicineStock, stock]);
+
     const handleSave = useCallback(async () => {
         if (!currentAmount) {
             return;
         }
         const result = await update({ id: stockId, currentAmount, tags, notes });
 
-        if (!result.error) {
-            onClose();
+        if (result.error) {
+            toast.error(`Błąd: ${getErrorMessage(result.error)}`);
+            return;
         }
+        onClose();
     }, [currentAmount, notes, onClose, stockId, tags, update]);
 
     return (
@@ -84,7 +94,7 @@ function UpdateStockModal({ stockId, onClose }: Props) {
                                 />
                             </Flex>
                         )
-                        : 'Wystąpił błąd'}
+                        : null}
                 </Form.Item>
 
                 <Form.Item label="Tagi">
