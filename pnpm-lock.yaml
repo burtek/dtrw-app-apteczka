@@ -226,8 +226,8 @@ importers:
         specifier: ^21.2.0
         version: 21.3.0
       '@dtrw/create-dtrw-app':
-        specifier: 1.6.1
-        version: 1.6.1
+        specifier: 1.6.2
+        version: 1.6.2
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -585,8 +585,8 @@ packages:
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
 
-  '@dtrw/create-dtrw-app@1.6.1':
-    resolution: {integrity: sha512-Xi0czQ0TdK/9EYeydJI0wE49NzZsFXNPPCg0qC1VVI+5fMi63evvB6BRu6SV9tqy4Mb+460l1gJ8krdpu30HMQ==}
+  '@dtrw/create-dtrw-app@1.6.2':
+    resolution: {integrity: sha512-4mS5LUCOqSoCAmmYhW4/4bFzNyjy4lWo0tuIwfnaKx94zmhkytHUE8+of7CveX6P7I7yWFweOq2x5p1RC+iupw==}
     engines: {node: '>=24', pnpm: '>=8'}
     hasBin: true
 
@@ -4203,7 +4203,7 @@ snapshots:
 
   '@conventional-changelog/template@1.4.1': {}
 
-  '@dtrw/create-dtrw-app@1.6.1':
+  '@dtrw/create-dtrw-app@1.6.2':
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       commander: 15.1.0
