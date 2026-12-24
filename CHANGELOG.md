@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.3.2](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.1...v1.3.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @reduxjs/toolkit to v2.17.0 ([#68](https://github.com/burtek/dtrw-app-apteczka/issues/68)) ([e215e1a](https://github.com/burtek/dtrw-app-apteczka/commit/e215e1a17144680f8696b05fe95513c9654e883a))
+* **deps:** update dependency immer to v11.2.16 ([#64](https://github.com/burtek/dtrw-app-apteczka/issues/64)) ([080e172](https://github.com/burtek/dtrw-app-apteczka/commit/080e17228f3cae851c26190b32aae0fb379f57d1))
+* **deps:** update dependency react-redux to v9.3.2 ([#61](https://github.com/burtek/dtrw-app-apteczka/issues/61)) ([6fa3f62](https://github.com/burtek/dtrw-app-apteczka/commit/6fa3f62e4ea7cdcd930cab58ffb7a73aaf432e44))
+* **deps:** update dependency reselect to v5.4.0 ([#63](https://github.com/burtek/dtrw-app-apteczka/issues/63)) ([e0b8bdc](https://github.com/burtek/dtrw-app-apteczka/commit/e0b8bdcd65c311a42544f53c20ab6e6f6720aa85))
+
+
+### Miscellaneous Chores
+
+* **deps:** update building toolset ([#59](https://github.com/burtek/dtrw-app-apteczka/issues/59)) ([1045d42](https://github.com/burtek/dtrw-app-apteczka/commit/1045d42dbbf3b2bd4afd3c8144922e9faf6daec1))
+* **deps:** update building toolset ([#69](https://github.com/burtek/dtrw-app-apteczka/issues/69)) ([f5aa534](https://github.com/burtek/dtrw-app-apteczka/commit/f5aa5348d944587b69e99266075f52367c56d62f))
+* **deps:** update dependency @dtrw/create-dtrw-app to v1.6.2 ([#66](https://github.com/burtek/dtrw-app-apteczka/issues/66)) ([96a20b4](https://github.com/burtek/dtrw-app-apteczka/commit/96a20b41bd583cd5c37c8605147ac0c132320700))
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([#65](https://github.com/burtek/dtrw-app-apteczka/issues/65)) ([fe47f61](https://github.com/burtek/dtrw-app-apteczka/commit/fe47f6110ecfa2d2089e14f3cb38b56c0f692afc))
+* **deps:** update dependency js-yaml to v5.6.1 ([#58](https://github.com/burtek/dtrw-app-apteczka/issues/58)) ([e955382](https://github.com/burtek/dtrw-app-apteczka/commit/e9553825b3cf5cd0ba14cbde40cc9d164e39f9af))
+* **deps:** update dependency rimraf to v6.1.6 ([#62](https://github.com/burtek/dtrw-app-apteczka/issues/62)) ([d92dcde](https://github.com/burtek/dtrw-app-apteczka/commit/d92dcde08d793cf2f8d5219e649f3afffa4cc374))
+* **deps:** update dependency sass-embedded to v2.3.0 ([#60](https://github.com/burtek/dtrw-app-apteczka/issues/60)) ([fb41213](https://github.com/burtek/dtrw-app-apteczka/commit/fb41213a2176041f26b0f26855df4aca38a5f322))
+* gitignore ([8206374](https://github.com/burtek/dtrw-app-apteczka/commit/820637458aa50af187da0d0332163bc935fcec40))
+* update dependencies list ([a56d8e0](https://github.com/burtek/dtrw-app-apteczka/commit/a56d8e0a8ae5f31f2bca7b9fa323917a16d3bfb0))
+
 ## [1.3.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 
