@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.3](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.2...v1.3.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update dependency antd to v6.7.5 ([#70](https://github.com/burtek/dtrw-app-apteczka/issues/70)) ([0a232d5](https://github.com/burtek/dtrw-app-apteczka/commit/0a232d59756de5fafca65eb0b135413cb996f56e))
+* **deps:** update dependency react-redux to v9.3.3 ([#71](https://github.com/burtek/dtrw-app-apteczka/issues/71)) ([3e40071](https://github.com/burtek/dtrw-app-apteczka/commit/3e400714a47c542b67d1e8ff0979ddaf14389ddc))
+
 ## [1.3.2](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.1...v1.3.2) (2026-12-24)
 
 
