@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/no-non-null-assertion */
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
-import { columns } from './table-columns';
+import { useColumns } from './table-columns';
 import type { MedicineRow } from './types';
 
 
@@ -72,6 +73,9 @@ function emptyVariantRow(): MedicineRow {
 
 describe('table columns', () => {
     it('renders item, percentage, ml and unknown usage values', () => {
+        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const columns = result.current;
+
         const usageColumn = columns.find(column => column.title === 'Zużycie');
 
         expect(usageColumn?.render).toBeDefined();
@@ -100,6 +104,9 @@ describe('table columns', () => {
     });
 
     it('renders expiration values and expiration classes', () => {
+        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const columns = result.current;
+
         const expirationColumn = columns.find(column => column.title === 'Data ważności');
 
         expect(expirationColumn?.render).toBeDefined();
@@ -150,6 +157,9 @@ describe('table columns', () => {
     });
 
     it('renders OTC, tags, notes and inventory values', () => {
+        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const columns = result.current;
+
         const otcColumn = columns.find(column => column.title === 'Na receptę');
         const tagsColumn = columns.find(column => column.title === 'Tagi');
         const inventoryColumn = columns.find(column => column.title === 'Inwentaryzacja');
@@ -180,6 +190,9 @@ describe('table columns', () => {
     });
 
     it('applies inventory-outdated styling and handles empty variants', () => {
+        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const columns = result.current;
+
         const inventoryColumn = columns.find(column => column.title === 'Inwentaryzacja');
         const expirationColumn = columns.find(column => column.title === 'Data ważności');
         const usageColumn = columns.find(column => column.title === 'Zużycie');
@@ -191,9 +204,30 @@ describe('table columns', () => {
             lastCheck: dayjs().subtract(8, 'weeks')
         };
 
-        expect(inventoryColumn?.onCell?.(outdated, 0).className).toBeDefined();
-        expect(inventoryColumn?.onCell?.(noStockRow(), 0).className).toBeUndefined();
+        expect(inventoryColumn?.onCell?.(outdated, 0).style?.backgroundColor).toBeDefined();
+        expect(inventoryColumn?.onCell?.(noStockRow(), 0).style?.backgroundColor).toBeUndefined();
         expect(expirationColumn?.render?.(undefined, emptyVariantRow(), 0)).toBe('brak');
         expect(usageColumn?.render?.(0, emptyVariantRow(), 0)).toBe('brak');
+    });
+
+    it('triggers confirmStock callback', async () => {
+        const user = userEvent.setup();
+
+        const confirmStockMock = vitest.fn();
+        const { result } = renderHook(() => useColumns({ confirmStock: confirmStockMock }));
+        const columns = result.current;
+
+        const inventoryColumn = columns.find(column => column.title === 'Inwentaryzacja');
+        const stocked = usageRow('item');
+
+        render(
+            <div>
+                {inventoryColumn?.render?.(dayjs().toISOString(), stocked, 0) as React.ReactNode}
+            </div>
+        );
+
+        await user.click(screen.getByRole('button'));
+
+        expect(confirmStockMock).toHaveBeenCalled();
     });
 });

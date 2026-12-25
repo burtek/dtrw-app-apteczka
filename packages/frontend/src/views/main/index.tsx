@@ -1,17 +1,19 @@
 import { Table } from 'antd';
 import dayjs from 'dayjs';
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
+import { toast } from 'react-toastify';
 
 import AddStockModal from '../../modals/add-stock';
 import type { MedicineForm } from '../../store/medicine-form.api';
 import { useGetMedicineFormsQuery } from '../../store/medicine-form.api';
-import { useGetMedicineStocksQuery } from '../../store/medicine-stock.api';
+import { useGetMedicineStocksQuery, useUpdateMedicineStockMutation } from '../../store/medicine-stock.api';
 import { useGetMedicineVariantsQuery } from '../../store/medicine-variant.api';
 import { useGetMedicinesQuery } from '../../store/medicine.api';
+import { getErrorMessage } from '../../utils/use-error-message';
 
 import { getEffectiveExpirationDate } from './effective-expiration';
 import styles from './main.module.scss';
-import { columns } from './table-columns';
+import { useColumns } from './table-columns';
 import type { MedicineRow } from './types';
 
 
@@ -20,7 +22,8 @@ export function MainTableView() {
     const { data: medicineForms, isFetching: isFetchingMedicineForms } = useGetMedicineFormsQuery();
     const { data: medicineVariants, isFetching: isFetchingMedicineVariants } = useGetMedicineVariantsQuery();
     const { data: medicineStock, isFetching: isFetchingMedicineStock } = useGetMedicineStocksQuery();
-    const isFetchingAny = isFetchingMedicineForms || isFetchingMedicineStock || isFetchingMedicineVariants || isFetchingMedicines;
+    const [updateStock, { isLoading: isUpdatingStock }] = useUpdateMedicineStockMutation();
+    const isFetchingAny = isUpdatingStock || isFetchingMedicineForms || isFetchingMedicineStock || isFetchingMedicineVariants || isFetchingMedicines;
 
     const sourceData = useMemo<MedicineRow[]>(() => {
         if (!medicines || !medicineVariants || !medicineStock) {
@@ -106,11 +109,23 @@ export function MainTableView() {
         }).sort(compareMedicineRows);
     }, [medicineForms, medicineStock, medicineVariants, medicines]);
 
+    const confirmStock = useCallback(
+        async (stockId: number) => {
+            const result = await updateStock({ id: stockId }); // backend auto-bumps the date
+            if (result.error) {
+                toast.error(`Błąd: ${getErrorMessage(result.error)}`);
+            } else {
+                toast.success('Zmieniono');
+            }
+        },
+        [updateStock]
+    );
+
     return (
         <div className={styles.root}>
             <Table
                 dataSource={sourceData}
-                columns={columns}
+                columns={useColumns({ confirmStock })}
                 loading={isFetchingAny}
                 rowKey="rowId"
                 size="medium"
