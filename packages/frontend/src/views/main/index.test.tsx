@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import { AddStockModalProvider } from '../../context/addStockModal';
@@ -44,6 +45,11 @@ describe('MainTableView', () => {
         // Mock mutation hooks
 
         vitest.mocked(medicineStockApi.useDeleteMedicineStockEntryMutation).mockReturnValue([
+            vitest.fn(),
+            { isLoading: false }
+        ] as any);
+
+        vitest.mocked(medicineStockApi.useUpdateMedicineStockMutation).mockReturnValue([
             vitest.fn(),
             { isLoading: false }
         ] as any);
@@ -422,5 +428,51 @@ describe('MainTableView', () => {
                 }
             }
         )).toBeGreaterThan(0);
+    });
+
+    it('should quick-confirm stock', async () => {
+        const user = userEvent.setup();
+
+        vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
+            data: [{ id: 1, name: 'Aspirin', isOTC: true }],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineFormApi.useGetMedicineFormsQuery).mockReturnValue({
+            data: [{ id: 1, name: 'Tablet', unit: 'item' }],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineVariantApi.useGetMedicineVariantsQuery).mockReturnValue({
+            data: [{ id: 10, medicineId: 1, formId: 1, strength: null, description: 'Tablet', expirationOpenedRule: null }],
+            isFetching: false
+        } as any);
+        vitest.mocked(medicineStockApi.useGetMedicineStocksQuery).mockReturnValue({
+            data: [{
+                id: 20,
+                medicineVariantId: 10,
+                fullAmount: 20,
+                currentAmount: 10,
+                expirationDefault: '2027-01-01',
+                expirationOpened: null,
+                tags: [],
+                notes: null,
+                lastCheck: '2026-12-01T10:30:00Z'
+            }],
+            isFetching: false
+        } as any);
+        const update = vitest.fn().mockResolvedValue({});
+        vitest.mocked(medicineStockApi.useUpdateMedicineStockMutation).mockReturnValue([
+            update,
+            { isLoading: false }
+        ] as any);
+
+        renderWithProvider(<MainTableView />);
+
+        const inventoryCell = screen.getAllByRole('cell').at(-2);
+
+        expect.assert(inventoryCell !== undefined);
+
+        await user.click(within(inventoryCell).getByRole('button'));
+
+        expect(update).toHaveBeenCalledWith({ id: 20 });
     });
 });
