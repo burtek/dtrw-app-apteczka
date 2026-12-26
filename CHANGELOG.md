@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.4.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.2...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* **frontend:** add quick confirm to inventory column ([#73](https://github.com/burtek/dtrw-app-apteczka/issues/73)) ([aeeaca8](https://github.com/burtek/dtrw-app-apteczka/commit/aeeaca8f78f8f5b65e231c89dff5790252017661))
+* **frontend:** basic expiration summary page ([#73](https://github.com/burtek/dtrw-app-apteczka/issues/73)) ([aeeaca8](https://github.com/burtek/dtrw-app-apteczka/commit/aeeaca8f78f8f5b65e231c89dff5790252017661))
+* **frontend:** dark theme ([#73](https://github.com/burtek/dtrw-app-apteczka/issues/73)) ([aeeaca8](https://github.com/burtek/dtrw-app-apteczka/commit/aeeaca8f78f8f5b65e231c89dff5790252017661))
+
+
+### Bug Fixes
+
+* **deps:** update dependency antd to v6.7.5 ([#70](https://github.com/burtek/dtrw-app-apteczka/issues/70)) ([0a232d5](https://github.com/burtek/dtrw-app-apteczka/commit/0a232d59756de5fafca65eb0b135413cb996f56e))
+* **deps:** update dependency react-redux to v9.3.3 ([#71](https://github.com/burtek/dtrw-app-apteczka/issues/71)) ([3e40071](https://github.com/burtek/dtrw-app-apteczka/commit/3e400714a47c542b67d1e8ff0979ddaf14389ddc))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency tsdown to v0.23.13 ([#75](https://github.com/burtek/dtrw-app-apteczka/issues/75)) ([c75b15b](https://github.com/burtek/dtrw-app-apteczka/commit/c75b15b5c07017d2e4227ca232eff80e23580f97))
+* **deps:** update pnpm to v12.31.0 ([#74](https://github.com/burtek/dtrw-app-apteczka/issues/74)) ([aefb51c](https://github.com/burtek/dtrw-app-apteczka/commit/aefb51c9ce7de184a4d38ea4d2d6458110882319))
+
+
+### Tests
+
+* **frontend:** add and remove tests ([#73](https://github.com/burtek/dtrw-app-apteczka/issues/73)) ([aeeaca8](https://github.com/burtek/dtrw-app-apteczka/commit/aeeaca8f78f8f5b65e231c89dff5790252017661))
+
 ## [1.3.2](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.1...v1.3.2) (2026-12-24)
 
 
