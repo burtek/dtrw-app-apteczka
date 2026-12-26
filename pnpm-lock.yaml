@@ -340,6 +340,9 @@ importers:
       antd:
         specifier: ^6.7.2
         version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      color-interpolate:
+        specifier: ^2.1.1
+        version: 2.1.1
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -2068,6 +2071,29 @@ packages:
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
+
+  color-interpolate@2.1.1:
+    resolution: {integrity: sha512-8cq8J4xvfkfrIN08wNeV2eQHpSBIaJ6k9t7j3pKg9HOGV71gtxVa4efqEG2jQJKcxzZbC1CQr6QdA+DN81CC0Q==}
+
+  color-name@2.1.1:
+    resolution: {integrity: sha512-p2FdgwVx1a9yWBHP2wI0VgShkDpgN4kZISkxdNipGBJWpa5G6b04OINlVWCyJj0JmfvcPrgqt95E9k8yvaOJFg==}
+    engines: {node: '>=12.20'}
+
+  color-parse@2.2.0:
+    resolution: {integrity: sha512-VnwiJDEGueFpC37QvftF8OiFUn+WstToFD7tylHHGi/zocuZsZTVvu2J0ZFkeV7HY0dGHhXVfHEOO7CmTsEUjg==}
+
+  color-rgba@3.1.1:
+    resolution: {integrity: sha512-6ySZmGOO/AkJCgJhndFAUc5VwGLWJrNWfwJurIgJ9CCov2Z+A6XSoYMYKVjGEst1ByyD9rKuDJizcCaMNL5TpQ==}
+
+  color-space@3.6.1:
+    resolution: {integrity: sha512-YDiruXlEtB3pNTKVtSTeVwyAe2RpoEX8CsJ05aQVtEnJMa9Yy6G3aZ2P6WkzdHMHX20AqwjzPBKo0WxuVOeytg==}
+    engines: {node: '>=20.10'}
+    hasBin: true
+    peerDependencies:
+      naga-wasm: ^30.2.0
+    peerDependenciesMeta:
+      naga-wasm:
+        optional: true
 
   colorjs.io@0.7.1:
     resolution: {integrity: sha512-LY7OHnJZxHwT5UlzNa9bbhHHDbzB6yE5+3MIPwJEQKRvSCt/T4G7epsj+9j2BExUIIfXFIJGsIXUKdfrK9Q5tA==}
@@ -5646,6 +5672,27 @@ snapshots:
       wrap-ansi: 9.0.2
 
   clsx@2.1.1: {}
+
+  color-interpolate@2.1.1:
+    dependencies:
+      color-rgba: 3.1.1
+    transitivePeerDependencies:
+      - naga-wasm
+
+  color-name@2.1.1: {}
+
+  color-parse@2.2.0:
+    dependencies:
+      color-name: 2.1.1
+
+  color-rgba@3.1.1:
+    dependencies:
+      color-parse: 2.2.0
+      color-space: 3.6.1
+    transitivePeerDependencies:
+      - naga-wasm
+
+  color-space@3.6.1: {}
 
   colorjs.io@0.7.1: {}
 
