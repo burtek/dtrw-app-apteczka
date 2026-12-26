@@ -1,18 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
+import 'vitest';
+import { configure } from '@testing-library/react';
 
-
-// import '@testing-library/jest-dom/vitest';
-
-
-// Remove this and restore the import above once https://github.com/testing-library/jest-dom/issues/738 is resolved
-declare module 'vitest' {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    interface Assertion<R extends void | Promise<void> = void, T = unknown> extends TestingLibraryMatchers<any, R> {}
-    interface AsymmetricMatchersContaining extends TestingLibraryMatchers<any, any> {}
-}
 
 // Mock window.matchMedia for Ant Design components
 Object.defineProperty(window, 'matchMedia', {
@@ -41,3 +30,34 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
     writable: true,
     value: ResizeObserverMock
 });
+
+configure({ reactStrictMode: true });
+
+expect.extend({
+    toStrictEqualNullProto(received: unknown, expected: Record<PropertyKey, unknown>) {
+        const nullProtoExpected: unknown = Object.assign(Object.create(null), expected);
+        const pass = this.equals(received, nullProtoExpected, this.customTesters, true);
+
+        return {
+            pass,
+            message: () =>
+                `expected ${this.utils.printReceived(received)} ${
+                    pass ? 'not ' : ''
+                }to strictly equal null-prototype ${this.utils.printExpected(nullProtoExpected)}`,
+            actual: received,
+            expected: nullProtoExpected
+        };
+    }
+});
+
+
+interface CustomMatchers<R = unknown> {
+    toStrictEqualNullProto: (expected: Record<PropertyKey, unknown>) => R;
+}
+
+declare module 'vitest' {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-unused-vars
+    interface Assertion<R extends void | Promise<void> = void, T = unknown> extends CustomMatchers<T> {}
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface AsymmetricMatchersContaining extends CustomMatchers {}
+}
