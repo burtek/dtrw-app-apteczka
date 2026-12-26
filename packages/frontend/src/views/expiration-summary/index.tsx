@@ -64,30 +64,26 @@ function ExpirationSummary() {
         );
     };
 
+    const renderSection = (title: string, stocks: MedicineStock[], id: string) => (
+        <section
+            id={id}
+            aria-labelledby={`${id}-label`}
+        >
+            <h3 id={`${id}-label`}>{title}</h3>
+            <ul
+                id={`${id}-list`}
+                aria-labelledby={`${id}-label`}
+            >
+                {stocks.map(renderStockItem)}
+            </ul>
+        </section>
+    );
+
     return (
         <div style={{ padding: '16px' }}>
-            {expired.length
-                ? (
-                    <>
-                        <h3>Przeterminowane</h3>
-                        <ul>
-                            {expired.map(renderStockItem)}
-                        </ul>
-                    </>
-                )
-                : null}
-            {expiringSoon.length
-                ? (
-                    <>
-                        <h3>Wkrótce przeterminowane</h3>
-                        <ul>
-                            {expiringSoon.map(renderStockItem)}
-                        </ul>
-                    </>
-                )
-                : null}
-            {!(expired.length || expiringSoon.length)
-                && <p>Brak przeterminowanych lub wkrótce przeterminowanych leków.</p>}
+            {expired.length ? renderSection('Przeterminowane', expired, 'expired') : null}
+            {expiringSoon.length ? renderSection('Wkrótce przeterminowane', expiringSoon, 'expiring-soon') : null}
+            {!expired.length && !expiringSoon.length && <p>Brak przeterminowanych lub wkrótce przeterminowanych leków.</p>}
         </div>
     );
 }
