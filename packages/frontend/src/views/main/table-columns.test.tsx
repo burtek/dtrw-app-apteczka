@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/no-non-null-assertion */
 import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ConfigProvider } from 'antd';
 import dayjs from 'dayjs';
+
+import { getAppTheme } from '../../theme';
 
 import { useColumns } from './table-columns';
 import type { MedicineRow } from './types';
@@ -72,8 +75,14 @@ function emptyVariantRow(): MedicineRow {
 }
 
 describe('table columns', () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+        <ConfigProvider theme={getAppTheme(true)}>{children}</ConfigProvider>;
+
     it('renders item, percentage, ml and unknown usage values', () => {
-        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const { result } = renderHook(
+            () => useColumns({ confirmStock: vitest.fn() }),
+            { wrapper }
+        );
         const columns = result.current;
 
         const usageColumn = columns.find(column => column.title === 'Zużycie');
@@ -104,7 +113,10 @@ describe('table columns', () => {
     });
 
     it('renders expiration values and expiration classes', () => {
-        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const { result } = renderHook(
+            () => useColumns({ confirmStock: vitest.fn() }),
+            { wrapper }
+        );
         const columns = result.current;
 
         const expirationColumn = columns.find(column => column.title === 'Data ważności');
@@ -157,7 +169,10 @@ describe('table columns', () => {
     });
 
     it('renders OTC, tags, notes and inventory values', () => {
-        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const { result } = renderHook(
+            () => useColumns({ confirmStock: vitest.fn() }),
+            { wrapper }
+        );
         const columns = result.current;
 
         const otcColumn = columns.find(column => column.title === 'Na receptę');
@@ -190,7 +205,10 @@ describe('table columns', () => {
     });
 
     it('applies inventory-outdated styling and handles empty variants', () => {
-        const { result } = renderHook(() => useColumns({ confirmStock: vitest.fn() }));
+        const { result } = renderHook(
+            () => useColumns({ confirmStock: vitest.fn() }),
+            { wrapper }
+        );
         const columns = result.current;
 
         const inventoryColumn = columns.find(column => column.title === 'Inwentaryzacja');
@@ -214,7 +232,7 @@ describe('table columns', () => {
         const user = userEvent.setup();
 
         const confirmStockMock = vitest.fn();
-        const { result } = renderHook(() => useColumns({ confirmStock: confirmStockMock }));
+        const { result } = renderHook(() => useColumns({ confirmStock: confirmStockMock }), { wrapper });
         const columns = result.current;
 
         const inventoryColumn = columns.find(column => column.title === 'Inwentaryzacja');

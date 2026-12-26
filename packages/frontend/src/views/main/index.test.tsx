@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { ConfigProvider } from 'antd';
 import dayjs from 'dayjs';
 
 import { AddStockModalProvider } from '../../context/addStockModal';
@@ -8,6 +9,7 @@ import * as medicineFormApi from '../../store/medicine-form.api';
 import * as medicineStockApi from '../../store/medicine-stock.api';
 import * as medicineVariantApi from '../../store/medicine-variant.api';
 import * as medicineApi from '../../store/medicine.api';
+import { getAppTheme } from '../../theme';
 
 import { compareMedicineRows, MainTableView } from '.';
 
@@ -20,7 +22,6 @@ vitest.mock('../../store/medicine-stock.api');
 describe('MainTableView', () => {
     beforeEach(() => {
         vitest.clearAllMocks();
-
 
         vitest.mocked(medicineApi.useGetMedicinesQuery).mockReturnValue({
             data: [],
@@ -67,9 +68,11 @@ describe('MainTableView', () => {
 
     function renderWithProvider(component: React.ReactElement) {
         return render(
-            <AddStockModalProvider>
-                {component}
-            </AddStockModalProvider>
+            <ConfigProvider theme={getAppTheme(false)}>
+                <AddStockModalProvider>
+                    {component}
+                </AddStockModalProvider>
+            </ConfigProvider>
         );
     }
 

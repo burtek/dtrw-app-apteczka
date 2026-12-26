@@ -1,6 +1,7 @@
 import { CheckSquareOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Flex, Tag } from 'antd';
+import { Button, Checkbox, Flex, Tag, theme } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import interpolate from 'color-interpolate';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 
@@ -12,31 +13,17 @@ import styles from './main.module.scss';
 import type { MedicineRow } from './types';
 
 
-const FRESHLY_UPDATED_COLOR_RGB = [87, 187, 138];
-const OUTDATED_COLOR_RGB = [255, 242, 204];
 const OUTDATED_DAYS = 28;
-
-const getColor = (daysSinceLastCheck?: number): string | undefined => {
-    if (daysSinceLastCheck === undefined) {
-        return undefined;
-    }
-    if (daysSinceLastCheck >= OUTDATED_DAYS) {
-        return `rgb(${OUTDATED_COLOR_RGB.join(',')})`;
-    }
-    const colorRgb = Array.from(
-        { length: 3 },
-        (_, i) => {
-            const base = FRESHLY_UPDATED_COLOR_RGB[i];
-            const diff = OUTDATED_COLOR_RGB[i] - base;
-            const ratio = daysSinceLastCheck / OUTDATED_DAYS;
-
-            return Math.floor(base + (diff * ratio));
-        }
-    );
-    return `rgb(${colorRgb.join(',')})`;
-};
+const minmax = (min: number, max: number, value: number) => Math.max(Math.min(value, max), min);
 
 export function useColumns({ confirmStock }: { confirmStock: (stockId: number) => void }): ColumnsType<MedicineRow> {
+    const { token } = theme.useToken();
+
+    const colormap = useMemo(
+        () => interpolate([token.medicineInventoryFresh, token.medicineInventoryStale]),
+        [token.medicineInventoryFresh, token.medicineInventoryStale]
+    );
+
     return useMemo(() => [
         {
             title: 'Nazwa',
@@ -130,7 +117,7 @@ export function useColumns({ confirmStock }: { confirmStock: (stockId: number) =
         {
             title: 'Inwentaryzacja',
             dataIndex: ['stock', 'lastCheck'],
-            render: (_value, row) => {
+            render: (_value, row: MedicineRow) => {
                 if (!row.stock?.lastCheck) {
                     return 'brak';
                 }
@@ -159,7 +146,7 @@ export function useColumns({ confirmStock }: { confirmStock: (stockId: number) =
             },
             onCell: row => {
                 const daysSinceLastCheck = row.stock?.lastCheck ? dayjs().diff(row.stock.lastCheck, 'days') : undefined;
-                const color = getColor(daysSinceLastCheck);
+                const color = daysSinceLastCheck === undefined ? undefined : colormap(minmax(0, 1, daysSinceLastCheck / OUTDATED_DAYS));
 
                 return {
                     style: { backgroundColor: color }
@@ -172,5 +159,5 @@ export function useColumns({ confirmStock }: { confirmStock: (stockId: number) =
             width: 50,
             render: (_value, row) => <RowActions row={row} />
         }
-    ], [confirmStock]);
+    ], [colormap, confirmStock]);
 }
