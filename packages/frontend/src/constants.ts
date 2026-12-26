@@ -1,0 +1,1 @@
+export const EXPIRATION_SOON_THRESHOLD_DAYS = 28;

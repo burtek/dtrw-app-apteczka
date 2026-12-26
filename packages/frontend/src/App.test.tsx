@@ -1,6 +1,3 @@
-// import { act, render, waitFor, screen } from '@testing-library/react';
-
-// import App from './App';
-
-
 test.todo('App renders');
+
+test.todo('App tabs and contents');

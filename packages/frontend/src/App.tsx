@@ -1,6 +1,7 @@
 import { Tabs } from 'antd';
 
 import styles from './App.module.scss';
+import ExpirationSummary from './views/expiration-summary';
 import { MainTableView } from './views/main';
 import Management from './views/management';
 
@@ -33,7 +34,7 @@ function App() {
                 {
                     label: 'Bliska data ważności',
                     key: 'main/expiring',
-                    children: 'TODO'
+                    children: <ExpirationSummary />
                 },
                 {
                     label: '',

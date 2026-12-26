@@ -4,6 +4,8 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 
+import { EXPIRATION_SOON_THRESHOLD_DAYS } from '../../constants';
+
 import RowActions from './actions';
 import { getEffectiveExpirationDate } from './effective-expiration';
 import styles from './main.module.scss';
@@ -86,8 +88,8 @@ export function useColumns({ confirmStock }: { confirmStock: (stockId: number) =
                     if (effectiveExpiration.isBefore(dayjs())) {
                         // expired
                         className = styles.expired;
-                    } else if (effectiveExpiration.isBefore(dayjs().add(4, 'weeks'))) {
-                        // expiring in 4 weeks
+                    } else if (effectiveExpiration.isBefore(dayjs().add(EXPIRATION_SOON_THRESHOLD_DAYS, 'days'))) {
+                        // expiring soon
                         className = styles.almostExpired;
                     }
                 }
