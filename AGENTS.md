@@ -20,15 +20,6 @@ scripts/
 tests/
 ```
 
-### scripts/
-
-- `scripts/validate-workspace.mjs`  
-  Fails if folder name under `packages/` does not match package `"name"` in `package.json`.
-- `scripts/run-in-parallel.mjs`  
-  Runs matching package scripts concurrently (used by root `dev`).
-- `scripts/run-in-parallel.utils.mjs`  
-  Output formatting helpers for the parallel runner.
-
 ## 3) Root scripts (source of truth: root package.json)
 
 - `pnpm dev` → validate workspace, then run all `dev*` scripts in workspace packages in parallel
