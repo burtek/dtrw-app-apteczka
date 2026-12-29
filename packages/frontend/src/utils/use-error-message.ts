@@ -20,7 +20,7 @@ export const getErrorMessage = (error: FetchBaseQueryError | SerializedError | u
     } else {
         return [error.name, error.message].filter(Boolean).join(': ');
     }
-    return error;
+    return null;
 };
 
 export const useErrorMessage = (error: FetchBaseQueryError | SerializedError | undefined) => useMemo(
