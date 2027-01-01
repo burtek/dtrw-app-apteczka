@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.4.1](https://github.com/burtek/dtrw-app-apteczka/compare/v1.4.0...v1.4.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** remove minimatch@10 ([07be4e3](https://github.com/burtek/dtrw-app-apteczka/commit/07be4e32073e5fde3653fdc9b26d3fd50f987f0d))
+* pin drizzle to rc6 version, remove unused nodemon ([efaefb7](https://github.com/burtek/dtrw-app-apteczka/commit/efaefb797d00666c8a0d5203dacbbcd6e13f25ad))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump ws from 8.23.1 to 8.23.4 ([#84](https://github.com/burtek/dtrw-app-apteczka/issues/84)) ([e4d78d1](https://github.com/burtek/dtrw-app-apteczka/commit/e4d78d12d036c0eb3691134aae0cf2e47b35fd55))
+* **deps:** update dependency @dtrw/eslint-config to ~8.1.0 ([#82](https://github.com/burtek/dtrw-app-apteczka/issues/82)) ([18306e8](https://github.com/burtek/dtrw-app-apteczka/commit/18306e858586d7afb9f5b23b1bd4f166f37754c5))
+* **deps:** update dependency @dtrw/eslint-config to v8.0.1 ([#76](https://github.com/burtek/dtrw-app-apteczka/issues/76)) ([6918e5d](https://github.com/burtek/dtrw-app-apteczka/commit/6918e5de04ecaf983d107bbc485c1900dc3e7e63))
+* **deps:** update dependency js-yaml to v5.6.2 ([#78](https://github.com/burtek/dtrw-app-apteczka/issues/78)) ([e1972c4](https://github.com/burtek/dtrw-app-apteczka/commit/e1972c4c4a45cdfd6a7ef7eb578b2e21a0b3056c))
+* **deps:** update dependency js-yaml to v5.7.0 ([#83](https://github.com/burtek/dtrw-app-apteczka/issues/83)) ([2d4ca3b](https://github.com/burtek/dtrw-app-apteczka/commit/2d4ca3bf33971387c5cd33b06d9b059c8891c8c3))
+* **deps:** update dependency rimraf to v6.1.7 ([#79](https://github.com/burtek/dtrw-app-apteczka/issues/79)) ([8167ac8](https://github.com/burtek/dtrw-app-apteczka/commit/8167ac84b4e2448b08b5d3401430690eb781932c))
+* **deps:** update dependency tsx to v4.23.17 ([#80](https://github.com/burtek/dtrw-app-apteczka/issues/80)) ([97d13e2](https://github.com/burtek/dtrw-app-apteczka/commit/97d13e2bd63c3a9b519dedb3a861ea3f51f700bb))
+* **deps:** update dependency tsx to v4.23.18 ([#81](https://github.com/burtek/dtrw-app-apteczka/issues/81)) ([642f183](https://github.com/burtek/dtrw-app-apteczka/commit/642f18346e99d9c796566925b54fbb1e3825492c))
+* remove unnecessary scripts ([ada0c12](https://github.com/burtek/dtrw-app-apteczka/commit/ada0c12efd2d7ee1812660d39a1da4fde8ee3c22))
+
+
+### Continuous Integration
+
+* assign release pr ([fa60769](https://github.com/burtek/dtrw-app-apteczka/commit/fa607695c389e1e90358832c320c59066c2cd27b))
+
 ## [1.4.0](https://github.com/burtek/dtrw-app-apteczka/compare/v1.3.2...v1.4.0) (2026-12-26)
 
 
